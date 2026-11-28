@@ -251,3 +251,22 @@ body:has(.rg) { background: var(--paper, #f6f1e8); }
 .sm-diagram figcaption a { color: #d9b45a; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .sm-diagram figcaption a:hover { color: #fff; }
 .sm-diagram figcaption a:focus-visible { outline: 3px solid #d9b45a; outline-offset: 3px; }
+
+/* Where the picture would be too small to read, the same products are listed as tiles under Care Core instead. */
+.sm-maplist { display: none; }
+figure.sm-diagram { container-type: inline-size; }
+@container (max-width: 34rem) {
+  figure.sm-diagram svg { display: none; }
+  figure.sm-diagram .sm-maplist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; list-style: none; margin: 0; padding: 0; }
+  figure.sm-diagram .sm-maplist li { display: flex; margin: 0; padding: 0; border: 0; }
+  figure.sm-diagram .sm-maplist li:first-child { grid-column: 1 / -1; position: relative; padding-bottom: .9rem; }
+  figure.sm-diagram .sm-maplist li:first-child::after { content: ""; position: absolute; left: 50%; bottom: -.3rem; height: 1.2rem; border-left: 2px dashed #d9b45a; }
+  figure.sm-diagram .sm-maplist a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; width: 100%; min-height: 4rem; padding: .6rem .5rem; box-sizing: border-box; text-align: center; text-decoration: none; background: #1d3d44; border: 1px solid rgb(255 255 255 / .35); border-radius: 0; color: #fff; line-height: 1.3; overflow-wrap: anywhere; }
+  figure.sm-diagram .sm-maplist a:hover { border-color: #fff; }
+  figure.sm-diagram .sm-maplist a:focus-visible { outline: 3px solid #d9b45a; outline-offset: 2px; }
+  figure.sm-diagram .sm-maplist strong { color: #fff; font-family: var(--serif); font-size: 1rem; font-weight: 700; }
+  figure.sm-diagram .sm-maplist span { color: #ecebe6; font-size: .82rem; }
+  figure.sm-diagram .sm-maplist li:first-child a { background: #5a1229; border: 2px solid #d9b45a; }
+  figure.sm-diagram .sm-maplist a[aria-current] { background: #24474f; border: 2px solid #d9b45a; }
+  figure.sm-diagram .sm-maplist a[aria-current] span { color: #fff; font-weight: 700; }
+}
