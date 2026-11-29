@@ -7,6 +7,7 @@ declare(strict_types=1);
  * "Sign in with Care Core". Everything is written to a hand-over file (owner-readable only) which the product's own
  * script reads and then deletes.
  *   php scripts/connect-product.php <organisation-slug> "Incident Core" https://incidents.example.org --out=/path/handover.json
+ *   php scripts/connect-product.php <organisation-slug> "Policy Core" https://policies.example.org --out=/path/handover.json --scopes=people.read,staff.read,teams.read,webhooks.manage --no-webhook
  * It refuses if this organisation already has a key of that name, so it cannot quietly pile up keys: revoke the old one first (Admin > Integrations).
  */
 require dirname(__DIR__) . '/app/bootstrap.php';
@@ -25,9 +26,15 @@ if (PHP_SAPI !== 'cli') {
 }
 $out = '';
 $args = [];
+$scopes = ['people.read', 'staff.read', 'teams.read', 'care.read'];
+$webhook = true;
 foreach (array_slice($argv, 1) as $a) {
     if (str_starts_with($a, '--out=')) {
         $out = substr($a, 6);
+    } elseif (str_starts_with($a, '--scopes=')) {
+        $scopes = array_values(array_filter(array_map('trim', explode(',', substr($a, 9)))));   // for a product that needs a different set (Policy Core: no care.read, but webhooks.manage)
+    } elseif ($a === '--no-webhook') {
+        $webhook = false;   // the product asks Care Core for its own webhook once it is connected
     } else {
         $args[] = $a;
     }
@@ -47,12 +54,15 @@ if (DB::value('SELECT 1 FROM api_keys WHERE organisation_id = ? AND name = ? AND
 }
 $actor = Actor::system('server');
 try {
-    $h = DB::transaction(function () use ($orgId, $keyName, $name, $url, $actor) {
-        $key = ApiKeys::create($orgId, $keyName, ['people.read', 'staff.read', 'teams.read', 'care.read'], null, null, 120, null, $actor);
-        $secret = bin2hex(random_bytes(20));
-        $hook = $url . '/integrations/care-core/webhook';
-        DB::insert('webhook_endpoints', ['organisation_id' => $orgId, 'url' => $hook, 'secret' => $secret, 'event_types' => '*']);
-        Audit::record($orgId, $actor, 'webhook.created', 'webhook', null, 'Added a webhook to ' . $hook);
+    $h = DB::transaction(function () use ($orgId, $keyName, $name, $url, $actor, $scopes, $webhook) {
+        $key = ApiKeys::create($orgId, $keyName, $scopes, null, null, 120, null, $actor);
+        $secret = null;
+        if ($webhook) {
+            $secret = bin2hex(random_bytes(20));
+            $hook = $url . '/integrations/care-core/webhook';
+            DB::insert('webhook_endpoints', ['organisation_id' => $orgId, 'url' => $hook, 'secret' => $secret, 'event_types' => '*']);
+            Audit::record($orgId, $actor, 'webhook.created', 'webhook', null, 'Added a webhook to ' . $hook);
+        }
         $client = OidcProvider::registerClient($orgId, $name, [$url . '/login/care-core/callback'], $actor);
         return ['care_core_url' => Config::appUrl(), 'api_key' => $key['token'], 'webhook_secret' => $secret, 'client_id' => $client['client_id'], 'client_secret' => $client['secret']];
     });
@@ -68,4 +78,4 @@ if (!$ok) {
     exit(1);
 }
 @chmod($out, 0600);
-echo "\"{$org['name']}\" is ready for $name at $url: a read-only key, a webhook and a sign-in client. Hand-over file written (run the product's connect script, which deletes it).\n";
+echo "\"{$org['name']}\" is ready for $name at $url: a key (" . implode(', ', $scopes) . "), " . ($webhook ? 'a webhook' : 'no webhook (the product asks for its own)') . " and a sign-in client. Hand-over file written (run the product's connect script, which deletes it).\n";
