@@ -8,6 +8,7 @@
 <meta http-equiv="refresh" content="0;url=<?= View::e($to) ?>">
 <title>Signing you in · Care Core</title>
 <link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/a11y.css">
 </head>
 <body>
 <main style="max-width:32rem;margin:4rem auto;padding:0 1rem" id="main">

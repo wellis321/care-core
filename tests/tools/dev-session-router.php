@@ -120,5 +120,21 @@ if (isset($q['__as'])) {
     $_SERVER['REQUEST_URI'] = $path . ($q ? '?' . http_build_query($q) : '');
     $_GET = $q;
 }
+if ($path === '/__result') {   // screens that only appear after a form is sent (or in the middle of signing in), shown with invented data so the audit can read them
+    require CC_TOOLS_ROOT . '/app/bootstrap.php';
+    App\Core\Session::start(false);
+    $page = (string) ($q['page'] ?? '');
+    $org = App\Core\Database::one('SELECT * FROM organisations ORDER BY id LIMIT 1');
+    if ($page === 'codes') echo App\Core\View::render('auth/twofactor-codes', ['title' => 'Save your recovery codes', 'codes' => array_map(static fn(int $i): string => sprintf('abcd%d-efgh%d', $i, $i), range(1, 8))]);
+    elseif ($page === 'applied') echo App\Core\View::render('careers/applied', ['title' => 'Application received', 'org' => $org, 'v' => App\Core\Database::one("SELECT * FROM vacancies WHERE status = 'open' ORDER BY id LIMIT 1")], 'layout_public');
+    elseif ($page === 'continue') echo preg_replace('~<meta http-equiv="refresh"[^>]*>~', '', App\Core\View::render('oidc/continue', ['title' => 'Signing you in', 'product' => 'Policy Core', 'to' => '/__result?page=none', 'who' => 'staff@demo.lochview.test'], ''));   // without the instant redirect, so the page stays long enough to be read
+    elseif ($page === 'import' || $page === 'imported') {
+        $bundle = App\Modules\Import\Bundle::normalise(['format' => 'carecore-import', 'version' => 1, 'teams' => [['ref' => 't1', 'name' => 'An imported team with a long name']], 'people' => [['ref' => 'p1', 'first_name' => 'Imogen', 'last_name' => 'Import', 'email' => 'imogen.import@example.test'], ['ref' => 'p2', 'first_name' => '', 'last_name' => '']]]);
+        $done = $page === 'imported';
+        $report = (new App\Modules\Import\Importer((int) $org['id'], true, true))->run($bundle, 'audit.json');
+        echo App\Core\View::render('admin/import-report', ['title' => $done ? 'Import result' : 'Import: what would happen', 'report' => $report, 'bundle' => $bundle, 'token' => $done ? '' : str_repeat('a', 32), 'label' => 'audit.json', 'done' => $done]);
+    } else { echo '<!doctype html><title>none</title>'; }
+    return true;
+}
 chdir(CC_TOOLS_ROOT . '/public');
 require CC_TOOLS_ROOT . '/public/index.php';

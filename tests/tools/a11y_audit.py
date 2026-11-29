@@ -23,7 +23,7 @@ def pages(ids):
     i = ids
     return [  # (who, path)
         (None, '/'), (None, '/about'), (None, '/features'), (None, '/security'), (None, '/login'), (None, '/forgot'), (None, '/reset/' + 'a' * 64), (None, '/invite/' + 'a' * 64), (None, '/no-such-page'),
-        (None, '/docs'), (None, '/docs/install'), (None, '/docs/api-reference'), (None, '/docs/data-model'), (None, '/docs/operations'), (None, '/docs/email'), (None, '/docs/faq'), (None, '/docs/joiners'),
+        (None, '/docs'),
         (None, '/careers/' + i['org']), (None, '/careers/' + i['org'] + '/' + i['vacancy_public']), (None, '/interview/' + i['interview']),
         ('staff', '/login/2fa?__2fa=1'),
         ('staff', '/'), ('staff', '/me'), ('staff', '/account'), ('staff', '/leave'), ('staff', '/leave/swap'), ('staff', '/my-work'), ('staff', '/tasks'), ('staff', '/documents'), ('staff', '/search?q=an'), ('staff', '/people'),
@@ -36,6 +36,8 @@ def pages(ids):
         ('admin', '/'), ('admin', '/admin'), ('admin', '/admin/users'), ('admin', '/admin/integrations'), ('admin', '/admin/import'), ('admin', '/admin/checklists'), ('admin', '/admin/reconcile'), ('admin', '/admin/email'),
         ('admin', '/admin/signin-security'), ('admin', '/admin/single-sign-on'), ('admin', '/admin/my-work'), ('admin', '/admin/modules'), ('admin', '/people/' + i['staff']), ('admin', '/activity'),
         ('staff', '/admin'),   # a page they may not open: the "no access" page
+        ('admin', '/__result?page=codes'), (None, '/__result?page=applied'), ('staff', '/__result?page=continue'), ('admin', '/__result?page=import'), ('admin', '/__result?page=imported'),   # screens that follow a form
+    ] + [(None, '/docs/' + slug) for slug in sorted(f[:-4] for f in os.listdir(os.path.join(ROOT, 'app/Views/docs/pages')) if f.endswith('.php'))] + [   # every documentation page
     ]
 
 def run(role, path, width, spacing=False):
@@ -65,7 +67,8 @@ def main():
     if not all(ids.values()): print('the demonstration data is not what this audit expects:', ids); sys.exit(2)
     fails = 0; aaa = {}; notes = []; total = 0
     # Twice: as the demonstration, every page and role; then as a REAL installation, the pages a stranger sees before signing in (they differ: no demo sign-in buttons, no sales page).
-    real = [(None, '/login'), (None, '/forgot'), (None, '/security'), (None, '/docs'), (None, '/no-such-page')]   # '/' sends a stranger to /login there
+    # As a REAL installation: every signed-in page again (the demonstration hides some sections and disables some forms), and the signed-out pages as they differ there.
+    real = [(who, path) for who, path in pages(ids) if who] + [(None, '/login'), (None, '/forgot'), (None, '/security'), (None, '/docs'), (None, '/no-such-page')]   # '/' sends a stranger to /login there
     for label, env, todo in (('demo', ENV, pages(ids)), ('real', {**ENV, 'DEMO_MODE': 'false'}, real)):
       srv = subprocess.Popen(['php', '-S', 'localhost:8098', '-t', 'public', 'tests/tools/dev-session-router.php'], cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
       try:
