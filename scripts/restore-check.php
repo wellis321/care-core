@@ -26,12 +26,23 @@ if (!empty($man['files']['file'])) {
     else { $n = 0; foreach (new RecursiveIteratorIterator(new PharData($tgz)) as $f) $n++; echo $n === (int) $man['files']['count'] ? "Files archive OK ($n files).\n" : "MISMATCH: the archive holds $n files, the backup recorded {$man['files']['count']}.\n"; if ($n !== (int) $man['files']['count']) $bad++; }
 }
 $pdo = (function () use ($into) { putenv('DB_NAME=' . $into); Database::reset(); return Database::pdo(); })();
+// A backup names the text-sorting rules of the server it was made on (MariaDB has utf8mb4_uca1400_ai_ci, MySQL has utf8mb4_0900_ai_ci).
+// Restoring onto a server that lacks one, a general rule it does have is used in the table definitions. Data is never rewritten.
+$swapped = [];
+$fit = static function (string $sql) use ($pdo, &$swapped): string {
+    if (stripos($sql, 'CREATE TABLE') === false || stripos($sql, 'INSERT INTO') !== false) return $sql;
+    return (string) preg_replace_callback('/\butf8mb4_[a-z0-9_]+/i', static function (array $m) use ($pdo, &$swapped): string {
+        try { $pdo->query("SELECT _utf8mb4'a' COLLATE {$m[0]}"); return $m[0]; }
+        catch (PDOException) { return $swapped[$m[0]] = preg_match('/_(bin|cs)$/i', $m[0]) ? 'utf8mb4_bin' : 'utf8mb4_unicode_ci'; }
+    }, $sql);
+};
 $in = gzopen($file, 'rb'); $buf = ''; $stmts = 0;
 while (($line = gzgets($in)) !== false) {
-    if ($line === "-- ;;\n") { if (trim($buf) !== '') { $pdo->exec($buf); $stmts++; } $buf = ''; continue; }
+    if ($line === "-- ;;\n") { if (trim($buf) !== '') { $pdo->exec($fit($buf)); $stmts++; } $buf = ''; continue; }
     $buf .= $line;
 }
 gzclose($in);
+foreach ($swapped as $from => $to) echo "Note: this database server does not have $from, so $to was used.\n";
 echo "Ran $stmts statements into $into.\n";
 foreach ($man['tables'] as $t => $n) {
     $got = (int) $pdo->query("SELECT COUNT(*) FROM `$t`")->fetchColumn();

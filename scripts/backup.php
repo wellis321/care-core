@@ -30,7 +30,8 @@ foreach ($tables as $t) {
     $out("\nDROP TABLE IF EXISTS `$t`;\n$create;\n");
     $n = 0;
     // Generated columns are computed by the database and cannot be inserted: leave them out and name the columns that are.
-    $cols = array_column(array_filter($pdo->query("SHOW COLUMNS FROM `$t`")->fetchAll(PDO::FETCH_ASSOC), fn($c) => stripos((string) $c['Extra'], 'GENERATED') === false), 'Field');
+    // Only columns the database computes are left out. MySQL marks an ordinary date with a default as DEFAULT_GENERATED: it holds real data and must be kept.
+    $cols = array_column(array_filter($pdo->query("SHOW COLUMNS FROM `$t`")->fetchAll(PDO::FETCH_ASSOC), fn($c) => !preg_match('/\b(VIRTUAL|STORED) GENERATED\b/i', (string) $c['Extra'])), 'Field');
     $list = implode(',', array_map(fn($c) => "`$c`", $cols));
     $st = $pdo->query("SELECT $list FROM `$t`", PDO::FETCH_ASSOC);
     $batch = [];
