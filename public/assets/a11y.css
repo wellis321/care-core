@@ -34,7 +34,9 @@ strong > a, .plainlist a { display: inline-block; min-height: 24px; }
 /* Reflow at 320px (and with a reader's own text spacing): a box inside a row or grid may shrink below its contents, long words and
    addresses may break, and a button's words may wrap. Without these a single long email address pushes the page sideways. */
 main :where(div, section, article, form, fieldset, dl, dt, dd, li, ul, ol, header) { min-width: 0; }
-h1, h2, h3, h4, p, li, dd, dt, td, th, a, label, legend, .muted { overflow-wrap: anywhere; }
+h1, h2, h3, h4, p, li, dd, dt, a, label, legend, .muted { overflow-wrap: anywhere; }
+/* Not in a table: there a word stays whole and the table scrolls sideways in its own box. Breaking words to fit makes a column unreadable. */
+table, table :where(td, th, a, p, li, label, span, strong, .muted) { overflow-wrap: normal; word-break: normal; }
 .btn, a.btn, button.btn, button { white-space: normal; max-width: 100%; }
 /* A list of facts: the label column takes its natural width only where there is room; on a narrow screen a long label wraps instead of pushing the page. */
 dl.facts { grid-template-columns: minmax(0, max-content) minmax(3rem, 1fr); }
