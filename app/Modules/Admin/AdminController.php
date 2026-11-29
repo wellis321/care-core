@@ -49,7 +49,7 @@ final class AdminController extends Controller
             $personId = $r->input('person_id') !== '' ? (int) $r->input('person_id') : null;
             $res = UserRepo::create($this->orgId(), $personId, $r->input('email'), $r->input('role'), $this->actor(), true);
             $this->ok('Login created for ' . $r->input('email') . '.');
-            $this->reveal('Invitation link for ' . strtolower($r->input('email')), 'Invitation link', \App\Core\Config::appUrl() . '/invite/' . $res['invite_token'], 'Send this link to them yourself: Care Core does not send email. It works once and lasts 7 days. Opening it lets them choose a password.');
+            $this->deliverInvite($r->input('email'), $res['invite_token'], 'Invitation link for ' . strtolower($r->input('email')));
         } catch (DomainException $e) {
             $this->fail($e->getMessage());
         }
@@ -61,11 +61,32 @@ final class AdminController extends Controller
         try {
             $token = UserRepo::reinvite($this->orgId(), (int) $r->input('id'), $this->actor());
             $this->ok('New invitation issued. Their old password no longer works.');
-            $this->reveal('New invitation link', 'Invitation link', \App\Core\Config::appUrl() . '/invite/' . $token, 'Send this link to them yourself. It works once and lasts 7 days. Opening it lets them choose a new password.');
+            $this->deliverInvite((string) DB::value('SELECT email FROM users WHERE id = ? AND organisation_id = ?', [(int) $r->input('id'), $this->orgId()]), $token, 'New invitation link');
         } catch (DomainException $e) {
             $this->fail($e->getMessage());
         }
         return $this->redirect('/admin/users#new-secret');
+    }
+
+    // ── Email ───────────────────────────────────────────────────────────────
+
+    public function email(Request $r, array $p = []): Response
+    {
+        return $this->view('admin/email', ['title' => 'Email', 'set' => \App\Core\Mailer::configured(), 'from' => \App\Core\Mailer::from(),
+            'log' => DB::all('SELECT * FROM email_log WHERE organisation_id = ? ORDER BY id DESC LIMIT 50', [$this->orgId()])]);
+    }
+
+    public function emailTest(Request $r, array $p = []): Response
+    {
+        $to = (string) \App\Core\Auth::user()['email'];
+        if (!\App\Core\Mailer::configured()) {
+            $this->fail('Email is not set up, so there is nothing to test.');
+        } elseif (\App\Modules\Identity\AccountMail::test($this->orgId(), $to)) {
+            $this->ok('The mail server accepted a test message to ' . $to . '. Check that it arrives, and whether it is in your inbox or in junk.');
+        } else {
+            $this->fail('The test message could not be sent. The reason is in the list below.');
+        }
+        return $this->redirect('/admin/email');
     }
 
     public function resetTwoFactor(Request $r, array $p = []): Response

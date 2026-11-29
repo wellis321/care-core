@@ -129,6 +129,55 @@ final class AuthController extends Controller
         return $this->redirect('/login');
     }
 
+    // ── Forgotten password ──────────────────────────────────────────────────
+
+    public function forgotForm(Request $r, array $p = []): Response
+    {
+        if (!\App\Core\Mailer::configured()) {
+            return $this->view('auth/forgot', ['title' => 'Forgotten your password', 'state' => 'off', 'email' => ''], 200);
+        }
+        return $this->view('auth/forgot', ['title' => 'Forgotten your password', 'state' => 'ask', 'email' => $r->input('email')]);
+    }
+
+    public function forgot(Request $r, array $p = []): Response
+    {
+        if (!\App\Core\Mailer::configured()) {
+            return $this->view('auth/forgot', ['title' => 'Forgotten your password', 'state' => 'off', 'email' => ''], 200);
+        }
+        // The same answer whatever was typed: this page must not say which addresses have a login.
+        PasswordReset::request($r->input('email'), $r->ip);
+        return $this->view('auth/forgot', ['title' => 'Check your email', 'state' => 'sent', 'email' => mb_substr(trim($r->input('email')), 0, 190)]);
+    }
+
+    public function resetForm(Request $r, array $p): Response
+    {
+        $user = PasswordReset::find($p['token']);
+        if (!$user) {
+            return $this->view('auth/reset', ['title' => 'Choose a new password', 'email' => null, 'error' => 'This link has expired or has already been used.'], 410);
+        }
+        return $this->view('auth/reset', ['title' => 'Choose a new password', 'email' => $user['email'], 'error' => null]);
+    }
+
+    public function reset(Request $r, array $p): Response
+    {
+        $user = PasswordReset::find($p['token']);
+        if (!$user) {
+            return $this->view('auth/reset', ['title' => 'Choose a new password', 'email' => null, 'error' => 'This link has expired or has already been used.'], 410);
+        }
+        $password = (string) ($r->post['password'] ?? '');
+        try {
+            if ($password !== (string) ($r->post['password2'] ?? '')) {
+                throw new DomainException('The two passwords do not match.');
+            }
+            PasswordReset::complete($p['token'], $password, $r->ip);
+        } catch (DomainException $e) {
+            return $this->view('auth/reset', ['title' => 'Choose a new password', 'email' => $user['email'], 'error' => $e->getMessage()], 400);
+        }
+        Auth::logout();   // whoever was signed in on this browser starts again with the new password
+        $this->ok('Your new password is set. Sign in with it now.');
+        return $this->redirect('/login');
+    }
+
     public function accountForm(Request $r, array $p = []): Response
     {
         $u = Auth::user();
@@ -144,11 +193,12 @@ final class AuthController extends Controller
             if ($new !== (string) ($r->post['new_password2'] ?? '')) {
                 throw new DomainException('The two new passwords do not match.');
             }
-            UserRepo::changePassword((int) $u['id'], (string) ($r->post['current_password'] ?? ''), $new, $this->actor());
+            $at = UserRepo::changePassword((int) $u['id'], (string) ($r->post['current_password'] ?? ''), $new, $this->actor());
         } catch (DomainException $e) {
             return $this->view('auth/account', ['title' => 'Your account', 'hasPassword' => $hasPassword, 'demoLocked' => UserRepo::isDemoAccount($u['email']), 'error' => $e->getMessage()], 422);
         }
         session_regenerate_id(true);
+        Session::set('pw_at', $at);   // this session made the change, so it carries on; any other session for this login stops
         $this->ok('Your password has been changed.');
         return $this->redirect('/account');
     }

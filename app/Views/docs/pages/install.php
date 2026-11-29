@@ -38,6 +38,7 @@ It prints a one-time invitation link: open it to choose your own password, then 
 <tr><td><code>OWNER_EMAIL</code>, <code>OWNER_PASSWORD_HASH</code></td><td>Demo installations only: an administrator login of your own that is put back after every nightly reset. The hash is made on your own computer (see <code>.env.example</code>); the password itself is never stored in a file.</td></tr>
 <tr><td><code>ENTRA_TENANT_ID</code>, <code>ENTRA_CLIENT_ID</code>, <code>ENTRA_CLIENT_SECRET</code></td><td>Microsoft sign-in. See <a href="/docs/entra-signin">Sign in with Microsoft</a>.</td></tr>
 <tr><td><code>ENTRA_REDIRECT_URI</code></td><td>Optional. Defaults to <code>APP_URL/login/entra/callback</code>.</td></tr>
+<tr><td><code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_SECURE</code>, <code>SMTP_USER</code>, <code>SMTP_PASS</code>, <code>MAIL_FROM</code>, <code>MAIL_FROM_NAME</code></td><td>Optional: the mail server for invitations and password links. See <a href="/docs/email">Email</a>.</td></tr>
 <tr><td><code>PASSWORD_LOGIN</code></td><td><code>false</code> turns passwords off for everyone except administrators once Microsoft sign-in is configured. Default <code>true</code>.</td></tr>
 </tbody></table></div>
 

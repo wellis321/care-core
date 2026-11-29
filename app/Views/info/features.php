@@ -78,7 +78,7 @@ $areas = [
   ]],
   'Sign-in and access' => ['signing-in', [
     'Sign in with Microsoft (OpenID Connect with PKCE, full token verification, one tenant)',
-    'Invitations, passwords, a way to change them and to recover a forgotten one',
+    'Invitations and forgotten-password links by email, where a mail server is set up',
     'Lock-out after repeated failures; sessions re-checked on every request',
     'Administrator, manager and staff roles; line managers can review their reports',
     'A leaver’s access ends on the day after their last day with no job to run',

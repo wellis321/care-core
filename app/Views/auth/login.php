@@ -29,6 +29,7 @@
     <div class="form-group"><label for="email">Email address</label><input id="email" name="email" type="email" required autofocus autocomplete="username" value="<?= View::e($email) ?>"></div>
     <div class="form-group"><label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password"></div>
     <button class="btn btn-primary" type="submit">Sign in</button>
+    <?php if (\App\Core\Mailer::configured()): ?><p class="small login__forgot"><a href="/forgot">Forgotten your password?</a></p><?php endif; ?>
   </form>
   <?php if (!$pwdAll): ?></details><?php endif; ?>
   <p class="muted small" style="margin-top:1rem">New here? <a href="/about">What is Care Core?</a> · <a href="/docs">Documentation</a></p>

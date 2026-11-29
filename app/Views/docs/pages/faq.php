@@ -24,9 +24,9 @@
 <h3>Can I bring in the data from the old Staff, People and Team services?</h3>
 <p>Yes. Exporters read the old databases and an importer checks everything first (a dry run changes nothing), then brings it in through the same rules as typed data. See <a href="/docs/import-migrating">Moving from the older Staff, People and Team services</a>.</p>
 <h3>I forgot my password.</h3>
-<p>Ask an administrator for a <strong>New invitation</strong> (Admin › Logins). They give you a link to choose a new one. To change a password you know, click your email address at the top right.</p>
+<p>Choose <strong>Forgotten your password?</strong> on the sign-in page: Care Core emails you a link to choose a new one. If there is no such link, ask an administrator for a <strong>New invitation</strong> (Admin › Logins). To change a password you know, click your email address at the top right.</p>
 <h3>I never received my invitation.</h3>
-<p>Care Core does not send email. The invitation link is shown to whoever created the login, once. If it is lost, an administrator creates the login again (or, for Microsoft sign-in, the person simply uses the Microsoft button).</p>
+<p>Look in junk or spam first. An administrator can see on Admin › Email whether it was sent, and can choose <strong>New invitation</strong> to send another. Where email is not switched on, the link is shown once to whoever created the login, to pass on. For Microsoft sign-in, simply use the Microsoft button.</p>
 <h3>“Too many sign-in attempts”.</h3>
 <p>Wait 15 minutes. It protects against password guessing.</p>
 <h3>Why can’t this person sign in with Microsoft?</h3>

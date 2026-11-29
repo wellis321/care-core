@@ -46,3 +46,20 @@ try {
     $response = Router::error(500, 'Something went wrong', $message);
 }
 $response->send();
+
+// Email put off until the page had gone (see Mailer::later): let the browser have its answer, then send.
+if (App\Core\Mailer::pending()) {
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
+    ignore_user_abort(true);
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    } elseif (function_exists('litespeed_finish_request')) {
+        litespeed_finish_request();
+    } else {
+        @ob_end_flush();
+        flush();
+    }
+    App\Core\Mailer::flush();
+}

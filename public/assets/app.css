@@ -129,6 +129,7 @@ dl.facts dd { margin: 0; }
 .impact ul { margin: 0 0 0.75rem; padding-left: 1.25rem; }
 .impact--none { color: var(--muted, #53686a); }
 .login { max-width: 26rem; margin: 3rem auto; }
+.login__forgot { margin: .9rem 0 0; }
 .secret { font-family: ui-monospace, Menlo, monospace; font-size: 0.9rem; word-break: break-all; padding: 0.6rem 0.8rem; background: var(--paper, #f7f5f0); border: 1px solid var(--rule, #dcd8cd); border-radius: 6px; user-select: all; }
 
 /* Buttons: the kit sets the look; layout is set here */

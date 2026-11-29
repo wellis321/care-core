@@ -13,7 +13,8 @@
 <ul>
 <li><strong>Encryption of the most sensitive fields.</strong> National Insurance number and bank details are encrypted in the database with AES-256-GCM, using a key (<code>APP_KEY</code>) that is not in the database. A copy of the database alone does not reveal them. <strong>Keep the key backed up separately, and do not change it:</strong> data encrypted with a lost key cannot be recovered.</li>
 <li><strong>Passwords</strong> are stored only as salted hashes (PHP <code>password_hash</code>). Nobody, including administrators, can read them.</li>
-<li><strong>Invitation links, SCIM tokens</strong> are stored only as SHA-256 hashes and shown once.</li>
+<li><strong>Invitation links, password links, SCIM tokens</strong> are stored only as SHA-256 hashes. A password link lasts 1 hour and works once; asking for one changes nothing until it is used; using it signs out every other session for that login.</li>
+<li><strong>Email</strong> is logged as who, what kind and whether the mail server accepted it. The message, and the link in it, are never kept.</li>
 <li><strong>Webhook secrets</strong> are shown once when created. (They are kept in the database because Care Core needs them to sign each delivery, so protect database access and backups.)</li>
 <li><strong>Photos and signatures</strong> are stored outside the web root, with random names, are checked to be real images, and are served only to people allowed to see them.</li>
 <li><strong>HTTPS</strong> is required on a live site; the server tells browsers to insist on it.</li>

@@ -54,6 +54,7 @@ final class Auth
         Session::set('user_id', (int) $user['id']);
         Session::set('auth_time', time());
         Session::set('auth_amr', $secondStep ? 'pwd,otp' : 'pwd');   // read by single sign-in so other products know how strongly this person signed in
+        Session::set('pw_at', (string) ($user['password_changed_at'] ?? ''));
         self::$user = null;
     }
 
@@ -64,6 +65,7 @@ final class Auth
         Session::set('user_id', (int) $user['id']);
         Session::set('auth_time', time());
         Session::set('auth_amr', 'ext');
+        Session::set('pw_at', (string) ($user['password_changed_at'] ?? ''));
         self::$user = null;
     }
 
@@ -86,7 +88,8 @@ final class Auth
             }
             $u = Database::one('SELECT u.*, o.name AS org_name, o.slug AS org_slug FROM users u JOIN organisations o ON o.id = u.organisation_id WHERE u.id = ?', [$id]);
             // Re-checked on every request: a leaver's session stops working the day after their last day.
-            if (!$u || !UserRepo::canSignIn($u)) {
+            // ...and a session opened before the password was last changed stops at once (a reset by email, or a change made elsewhere).
+            if (!$u || !UserRepo::canSignIn($u) || (string) ($u['password_changed_at'] ?? '') !== (string) Session::get('pw_at', '')) {
                 self::logout();
                 return null;
             }

@@ -73,7 +73,7 @@ $can = $moves[$a['stage']] ?? []; $hired = $a['stage'] === 'hired'; ?>
         <details><summary>Invitation to copy</summary>
           <label class="sr" for="inv_<?= $e($iv['uuid']) ?>">Invitation text</label>
           <textarea id="inv_<?= $e($iv['uuid']) ?>" rows="12" readonly><?= $e(\App\Modules\Recruitment\InterviewRepo::invitation($iv, $a, $v, $org['name'], $link)) ?></textarea>
-          <p class="hint">Care Core does not send email. Paste this into your own message.</p></details>
+          <p class="hint">Care Core does not email applicants. Paste this into your own message.</p></details>
         <details><summary>Move or close</summary>
           <form class="form" method="post" action="/recruitment/interviews/<?= $e($iv['uuid']) ?>"><?= Csrf::field() ?><input type="hidden" name="do" value="move">
             <div class="formgrid">

@@ -72,6 +72,7 @@ final class Docs
             ]],
             'running' => ['title' => 'Running it', 'blurb' => 'For whoever hosts and looks after the system.', 'pages' => [
                 'install'         => ['Installing', 'Requirements, setup and every setting.'],
+                'email'           => ['Email', 'Switching on invitations and password links by email, testing it, and what is sent.'],
                 'operations'      => ['Day-to-day operations', 'Scheduled jobs, backups, upgrades and monitoring.'],
                 'testing'         => ['Tests and demo data', 'How it is tested and how the demo works.'],
                 'troubleshooting' => ['Troubleshooting', 'When something does not work.'],

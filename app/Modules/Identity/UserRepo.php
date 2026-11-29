@@ -54,6 +54,13 @@ final class UserRepo
         });
     }
 
+    /** The time to record for a password change: always different from the last one, so two changes in the same second still end older sessions. */
+    public static function passwordStamp(?string $previous): string
+    {
+        $now = gmdate('Y-m-d H:i:s');
+        return $previous !== null && $previous >= $now ? gmdate('Y-m-d H:i:s', strtotime($previous . ' UTC') + 1) : $now;
+    }
+
     public static function passwordProblem(string $password): ?string
     {
         if (mb_strlen($password) < 10) {
@@ -74,7 +81,7 @@ final class UserRepo
         $user = DB::one("SELECT * FROM users WHERE invite_token_hash = ? AND status = 'invited' AND invite_expires_at > UTC_TIMESTAMP()", [hash('sha256', $token)])
             ?? throw new DomainException('This invitation has expired or has already been used.');
         DB::transaction(function () use ($user, $password) {
-            DB::update('users', ['password_hash' => password_hash($password, PASSWORD_DEFAULT), 'status' => 'active', 'invite_token_hash' => null, 'invite_expires_at' => null], ['id' => $user['id']]);
+            DB::update('users', ['password_hash' => password_hash($password, PASSWORD_DEFAULT), 'password_changed_at' => self::passwordStamp($user['password_changed_at'] ?? null), 'status' => 'active', 'invite_token_hash' => null, 'invite_expires_at' => null], ['id' => $user['id']]);
             Audit::record((int) $user['organisation_id'], Actor::system('invite'), 'user.activated', 'user', $user['uuid'], $user['email'] . ' accepted their invitation');
         });
         return $user;
@@ -110,10 +117,10 @@ final class UserRepo
         return $token;
     }
 
-    /** Change your own password: needs the current one. */
-    public static function changePassword(int $userId, string $current, string $new, Actor $actor): void
+    /** Change your own password: needs the current one. Returns the time recorded, which the session that made the change keeps so it stays signed in. */
+    public static function changePassword(int $userId, string $current, string $new, Actor $actor): string
     {
-        $u = DB::one('SELECT id, uuid, organisation_id, email, password_hash FROM users WHERE id = ?', [$userId]) ?? throw new DomainException('Login not found.');
+        $u = DB::one('SELECT id, uuid, organisation_id, email, password_hash, password_changed_at FROM users WHERE id = ?', [$userId]) ?? throw new DomainException('Login not found.');
         if (self::isDemoAccount($u['email'])) {
             throw new DomainException(self::DEMO_LOCKED);
         }
@@ -129,10 +136,15 @@ final class UserRepo
         if (hash_equals($current, $new)) {
             throw new DomainException('Choose a password you have not used just now.');
         }
-        DB::transaction(function () use ($u, $new, $actor) {
-            DB::update('users', ['password_hash' => password_hash($new, PASSWORD_DEFAULT)], ['id' => $u['id']]);
+        $now = self::passwordStamp($u['password_changed_at']);
+        DB::transaction(function () use ($u, $new, $actor, $now) {
+            DB::update('users', ['password_hash' => password_hash($new, PASSWORD_DEFAULT), 'password_changed_at' => $now], ['id' => $u['id']]);
             Audit::record((int) $u['organisation_id'], $actor, 'user.password_changed', 'user', $u['uuid'], $u['email'] . ' changed their password');
         });
+        if (\App\Core\Mailer::configured()) {
+            AccountMail::passwordChanged((int) $u['organisation_id'], (string) $u['email']);
+        }
+        return $now;
     }
 
     public static function setAccessEnd(int $orgId, int $personId, string $date, Actor $actor): int

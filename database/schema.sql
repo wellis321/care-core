@@ -12,7 +12,7 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
-DROP TABLE IF EXISTS leave_swaps, staff_documents, absences, leave_allowances, interviews, work_sources, sso_codes, sso_clients, sso_keys, organisation_settings, recovery_codes, user_security, referral_skills, referrals, application_checks, applications, vacancies, job_role_requirements, job_roles, import_runs, import_refs, api_idempotency, api_rate, api_keys, learning_records, appraisals, supervisions, registrations, profile_changes, employment_details, person_profiles, schema_migrations, webhook_deliveries, webhook_endpoints, outbox_events, audit_log, scim_tokens,
+DROP TABLE IF EXISTS password_resets, email_log, leave_swaps, staff_documents, absences, leave_allowances, interviews, work_sources, sso_codes, sso_clients, sso_keys, organisation_settings, recovery_codes, user_security, referral_skills, referrals, application_checks, applications, vacancies, job_role_requirements, job_roles, import_runs, import_refs, api_idempotency, api_rate, api_keys, learning_records, appraisals, supervisions, registrations, profile_changes, employment_details, person_profiles, schema_migrations, webhook_deliveries, webhook_endpoints, outbox_events, audit_log, scim_tokens,
     login_attempts, tasks, checklist_template_items, checklist_templates, key_worker_assignments, person_contacts,
     care_needs, support_episodes, team_assignments, teams, employment_changes, employments, users, persons,
     organisation_modules, organisations;
@@ -75,6 +75,7 @@ CREATE TABLE users (
     email             VARCHAR(190) NOT NULL,
     oidc_subject      VARCHAR(100) NULL,
     password_hash     VARCHAR(255) NULL,
+    password_changed_at DATETIME   NULL,
     role              ENUM('admin','manager','staff') NOT NULL DEFAULT 'staff',
     status            ENUM('active','invited','disabled') NOT NULL DEFAULT 'active',
     access_ends_on    DATE         NULL,
@@ -999,4 +1000,34 @@ CREATE TABLE staff_documents (
     KEY idx_doc_expiry (organisation_id, expires_on),
     CONSTRAINT fk_doc_org    FOREIGN KEY (organisation_id) REFERENCES organisations (id) ON DELETE CASCADE,
     CONSTRAINT fk_doc_person FOREIGN KEY (person_id)       REFERENCES persons (id)       ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Outgoing email and forgotten passwords (see migration 0017).
+CREATE TABLE email_log (
+    id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    organisation_id BIGINT UNSIGNED NULL,
+    kind            VARCHAR(40)  NOT NULL,
+    recipient       VARCHAR(190) NOT NULL,
+    subject         VARCHAR(200) NOT NULL,
+    ok              TINYINT(1)   NOT NULL,
+    error           VARCHAR(300) NULL,
+    sent_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_email_log_org (organisation_id, id),
+    CONSTRAINT fk_email_log_org FOREIGN KEY (organisation_id) REFERENCES organisations (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- One row per request, whether or not a link was sent (the count is the limit on asking). The link itself is never stored, only its hash.
+CREATE TABLE password_resets (
+    id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    user_id     BIGINT UNSIGNED NULL,
+    email       VARCHAR(190) NOT NULL,
+    ip          VARCHAR(45)  NOT NULL,
+    token_hash  CHAR(64)     NULL,
+    expires_at  DATETIME     NULL,
+    used_at     DATETIME     NULL,
+    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_pwreset_token (token_hash),
+    KEY idx_pwreset_email (email, created_at),
+    KEY idx_pwreset_ip (ip, created_at),
+    CONSTRAINT fk_pwreset_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

@@ -54,6 +54,10 @@ $router->add('GET', '/login/2fa', [AuthController::class, 'twoFactorForm'], null
 $router->add('POST', '/login/2fa', [AuthController::class, 'twoFactorCheck'], null, null, true, false);
 $router->add('POST', '/demo/enter', [AuthController::class, 'demoEnter'], null, null, true, false);
 $router->add('POST', '/logout', [AuthController::class, 'logout'], null, null, true, false);
+$router->add('GET', '/forgot', [AuthController::class, 'forgotForm'], null, null, false, false);
+$router->add('POST', '/forgot', [AuthController::class, 'forgot'], null, null, true, false);
+$router->add('GET', '/reset/{token}', [AuthController::class, 'resetForm'], null, null, false, false);
+$router->add('POST', '/reset/{token}', [AuthController::class, 'reset'], null, null, true, false);
 $router->add('GET', '/invite/{token}', [AuthController::class, 'inviteForm'], null, null, false, false);
 $router->add('POST', '/invite/{token}', [AuthController::class, 'invite'], null, null, true, false);
 
@@ -205,6 +209,8 @@ $router->add('POST', '/admin/checklists/items', [AdminController::class, 'addChe
 $router->add('POST', '/admin/checklists/items/remove', [AdminController::class, 'removeChecklistItem'], '*');
 $router->add('GET', '/admin/reconcile', [AdminController::class, 'reconcile'], 'reconcile.view');
 $router->add('POST', '/admin/reconcile/fix', [AdminController::class, 'reconcileFix'], '*');
+$router->add('GET', '/admin/email', [AdminController::class, 'email'], '*');
+$router->add('POST', '/admin/email/test', [AdminController::class, 'emailTest'], '*');
 $router->add('GET', '/admin/signin-security', [AdminController::class, 'signInSecurity'], '*');
 $router->add('POST', '/admin/signin-security', [AdminController::class, 'saveSignInSecurity'], '*');
 $router->add('GET', '/admin/single-sign-on', [AdminController::class, 'singleSignOn'], '*');

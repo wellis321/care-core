@@ -15,7 +15,7 @@
     <div class="form-group"><label for="new_password2">New password again</label><input id="new_password2" name="new_password2" type="password" required minlength="10" autocomplete="new-password"></div>
     <div class="actions"><button class="btn btn-primary" type="submit">Change password</button></div>
   </form>
-  <p class="muted small">Forgotten your password? Ask an administrator for a new invitation.</p>
+  <p class="muted small">Forgotten your current password? <?php if (\App\Core\Mailer::configured()): ?>Sign out and choose <strong>Forgotten your password?</strong> on the sign-in page.<?php else: ?>Ask an administrator for a new invitation.<?php endif; ?></p>
   <?php endif; ?>
 </section>
 <?php $tf = $tf ?? null; if ($tf): ?>

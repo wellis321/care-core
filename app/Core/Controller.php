@@ -37,6 +37,23 @@ abstract class Controller
         Session::reveal(['title' => $title, 'label' => $label, 'value' => $value, 'note' => $note]);
     }
 
+    /**
+     * Get a new invitation to its owner: by email when email is set up, otherwise (or if the mail server refuses it) as a link
+     * shown once for the person at the screen to pass on.
+     */
+    protected function deliverInvite(string $email, string $token, string $title = 'Invitation link for their login'): void
+    {
+        $email = strtolower(trim($email));
+        $set = Mailer::configured();
+        if ($set && \App\Modules\Identity\AccountMail::invite($this->orgId(), $email, $token)) {
+            $this->ok('We emailed an invitation to ' . $email . '. The link in it works once and lasts 7 days.');
+            return;
+        }
+        $this->reveal($title, 'Invitation link', Config::appUrl() . '/invite/' . $token,
+            ($set ? 'We could not email it (Admin › Email shows why), so send this link to them yourself.' : 'Send this link to them yourself: email is not set up here.')
+            . ' It works once and lasts 7 days. Opening it lets them choose a password.');
+    }
+
     protected function fail(string $message): void
     {
         Session::flash('error', $message);

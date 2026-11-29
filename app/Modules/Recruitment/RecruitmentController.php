@@ -233,7 +233,7 @@ final class RecruitmentController extends Controller
         }
         $this->ok(($res['rehire'] ? 'Rehired' : 'Hired') . ' and onboarding started: ' . $res['tasks'] . ' task' . ($res['tasks'] === 1 ? '' : 's') . ' created.' . ($res['filled'] ? ' That fills the vacancy.' : ''));
         if ($res['invite_token']) {
-            $this->reveal('Invitation link for their login', 'Invitation link', Config::appUrl() . '/invite/' . $res['invite_token'], 'Send this link to them yourself: Care Core does not send email. It works once and lasts 7 days. Opening it lets them choose a password.');
+            $this->deliverInvite((string) $a['email'], $res['invite_token']);
         }
         return $this->redirect('/people/' . $res['person_uuid'] . ($res['invite_token'] ? '#new-secret' : ''));
     }

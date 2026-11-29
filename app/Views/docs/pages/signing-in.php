@@ -23,10 +23,11 @@
 <p>Click your email address at the top right to open <strong>Your account</strong>. Enter your current password and the new one twice. The new password must be at least 10 characters and different from the current one. Logins that sign in with Microsoft have no password to change.</p>
 
 <h2>Forgotten your password</h2>
-<p>Ask an administrator to choose <strong>New invitation</strong> against your login (Admin › Logins). Care Core shows them a one-time link, valid for 7 days, which they pass to you. Opening it lets you choose a new password. At that moment your old password stops working, and so does any session that was still open. There is no “email me a reset link” yet because Care Core does not send email.</p>
+<p>Where email is switched on, the sign-in page has a <strong>Forgotten your password?</strong> link. Enter your email address and Care Core emails you a link to choose a new password. The link works once and lasts 1 hour. Your current password keeps working until you use the link, so nobody can lock you out by typing your address. Once you have chosen a new password, anywhere else you were signed in is signed out, and you get an email saying the password changed. The page gives the same answer whether or not the address has a login.</p>
+<p>Where email is not switched on (and in the demonstration), ask an administrator to choose <strong>New invitation</strong> against your login (Admin › Logins). That stops your old password working at once and gives you a link to choose a new one.</p>
 
 <h2>Invitations</h2>
-<p>When an administrator creates a login, or someone is started with a login option ticked, Care Core generates a one-time <strong>invitation link</strong>. It is shown <strong>once</strong>, on screen, to whoever created it. Care Core does not send email, so pass the link on yourself. The link:</p>
+<p>When an administrator creates a login, or someone is started with a login option ticked, Care Core generates a one-time <strong>invitation link</strong>. Where <a href="/docs/email">email</a> is switched on, it is emailed to the person. Otherwise (or if the mail server refuses the message) it is shown <strong>once</strong>, on screen, to whoever created it, to pass on. The link:</p>
 <ul>
 <li>is valid for <strong>7 days</strong>;</li>
 <li>can be used <strong>once</strong>: opening it lets the person choose a password, after which it stops working;</li>

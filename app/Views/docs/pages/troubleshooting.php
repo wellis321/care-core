@@ -1,12 +1,14 @@
 <h2>I forgot my password</h2>
-<p>An administrator chooses <strong>New invitation</strong> against your login on Admin › Logins and gives you the link. If you are the only administrator and are locked out, whoever hosts Care Core can issue one from the server: <code>php scripts/reinvite.php you@example.org</code> prints a one-time link.</p>
+<p>Choose <strong>Forgotten your password?</strong> on the sign-in page and follow the link in the email (look in junk too). If the page has no such link, email is not switched on: an administrator chooses <strong>New invitation</strong> against your login on Admin › Logins. If you are the only administrator and are locked out, whoever hosts Care Core can issue one from the server: <code>php scripts/reinvite.php you@example.org</code> prints a one-time link.</p>
+<h2>An email did not arrive</h2>
+<p>Admin › Email lists what was sent and whether the mail server accepted it. “Accepted” and still missing usually means junk or spam, or a mistyped address. “Not sent” shows the mail server's reason. An administrator can always fall back to <strong>New invitation</strong>, which shows the link on screen when the email cannot be sent.</p>
 <h2>I cannot sign in</h2>
 <div class="tablewrap"><table>
 <thead><tr><th>Message</th><th>What to do</th></tr></thead>
 <tbody>
 <tr><td>“That email address or password is not right”</td><td>Check both. The message is the same whether the email exists or not. The login must be active (not invited or disabled) and its access end date must not have passed.</td></tr>
 <tr><td>“Too many sign-in attempts”</td><td>Wait 15 minutes.</td></tr>
-<tr><td>Invitation link “expired or already used”</td><td>Links last 7 days and work once. An administrator creates the login again.</td></tr>
+<tr><td>Invitation link “expired or already used”</td><td>Links last 7 days and work once. An administrator chooses New invitation.</td></tr>
 <tr><td>Signed out unexpectedly</td><td>The login’s access end date has passed, it was disabled, or the browser cleared cookies.</td></tr>
 <tr><td>Passwords are refused for staff</td><td><code>PASSWORD_LOGIN=false</code> is set. Use Microsoft sign-in.</td></tr>
 </tbody></table></div>

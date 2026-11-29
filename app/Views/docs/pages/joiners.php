@@ -22,7 +22,7 @@
 <li>The <strong>person</strong> is created (or, for a rehire, the existing person is found).</li>
 <li>An <strong>employment</strong> is created from the start date.</li>
 <li>If you chose a team, a <strong>team place</strong> starts on the start date and is their primary team.</li>
-<li>If you ticked “create a login”, a login is created with a <strong>one-time invitation link</strong>, shown once on the next page. See <a href="/docs/signing-in">Signing in</a>.</li>
+<li>If you ticked “create a login”, a login is created with a <strong>one-time invitation link</strong>, emailed to them where email is switched on and otherwise shown once on the next page. See <a href="/docs/signing-in">Signing in</a>.</li>
 <li>The <strong>new starter checklist</strong> creates its tasks, each due relative to the start date (some before, some after).</li>
 <li>An <strong>activity log</strong> entry and an <code>employment.started</code> <strong>event</strong> are written.</li>
 </ol>

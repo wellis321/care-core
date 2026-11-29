@@ -47,7 +47,7 @@
 <li>The form has no CAPTCHA and sets no tracking. A hidden field catches robots (their application is quietly not stored), a signed timestamp has to be neither too quick nor a day old, one email address can apply once to a vacancy, and a vacancy takes at most 40 applications an hour.</li>
 <li>The page asks for a name, an email address, an optional phone number and an optional statement. It does not ask for a date of birth or anything else, and says what the details are used for.</li>
 </ul>
-<p>Care Core does not send email, so it does not email the applicant to say it arrived. The confirmation page does that.</p>
+<p>Care Core does not email applicants, so it does not email them to say it arrived. The confirmation page does that.</p>
 
 <h2>Interviews</h2>
 <p>Once a candidate is shortlisted (or at interview), <strong>Book an interview</strong> on their page takes a date and time, how long, where, who will interview and what to bring. Booking one moves a shortlisted candidate to <strong>Interview</strong> and sets the interview date. A second round is another interview.</p>

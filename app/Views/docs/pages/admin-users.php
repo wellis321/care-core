@@ -17,11 +17,12 @@
 <li>Optionally choose the <strong>person</strong> it belongs to. A login linked to a person gets <em>My profile</em>, their own dashboard, and (for staff) automatic access ending when they leave. A login with no person has no profile page.</li>
 <li>Choose <strong>Create</strong>.</li>
 </ol>
-<p>Care Core shows the <strong>invitation link once</strong> at the top of the next page. It is valid for 7 days and can be used once. Copy it and send it to the person yourself: Care Core does not send email. See <a href="/docs/signing-in">Signing in</a>.</p>
-<div class="note"><strong>When you start someone as staff</strong> you can tick “create a login” in the joiner form instead. That creates the login and shows its invitation link in the same way.</div>
+<p>Where <a href="/docs/email">email</a> is switched on, Care Core emails the person an invitation and tells you it has. Otherwise it shows the <strong>invitation link once</strong> at the top of the next page for you to copy and send yourself. Either way the link is valid for 7 days and can be used once. See <a href="/docs/signing-in">Signing in</a>.</p>
+<div class="note"><strong>When you start someone as staff</strong> you can tick “create a login” in the joiner form instead. That creates the login and sends or shows its invitation in the same way.</div>
 
 <h2>New invitation: a forgotten password or a lost link</h2>
-<p>Choose <strong>New invitation</strong> against any login that is not disabled. Care Core issues a fresh one-time link (shown once, valid for 7 days) and returns the login to <em>invited</em>: <strong>the old password stops working immediately</strong>, and so does any session still open. Pass the link to the person; opening it lets them choose a new password. This is how a forgotten password is dealt with. Each use is written to the activity log.</p>
+<p>Choose <strong>New invitation</strong> against any login that is not disabled. Care Core issues a fresh one-time link (emailed to the person where email is switched on, otherwise shown once; valid for 7 days) and returns the login to <em>invited</em>: <strong>the old password stops working immediately</strong>, and so does any session still open. Opening the link lets them choose a new password. Each use is written to the activity log.</p>
+<p>Where email is switched on, people can deal with a forgotten password themselves from the sign-in page, without you. Keep <strong>New invitation</strong> for a lost first invitation, or when you want the old password to stop working straight away.</p>
 
 <h2>Requiring two-step sign-in</h2>
 <p>Under <strong>Admin › Sign-in security</strong> you can require two-step sign-in for administrators, for administrators and managers, or for everyone who signs in with a password. It applies to you too, straight away, so have your phone to hand. People who sign in with Microsoft follow your Microsoft settings, and the shared demonstration accounts are exempt. The change is recorded in the activity log.</p>
