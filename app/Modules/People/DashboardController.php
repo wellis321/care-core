@@ -16,7 +16,10 @@ final class DashboardController extends Controller
 {
     public function index(Request $r, array $p = []): Response
     {
-        if (!Auth::user()) return $this->view('home/public', ['title' => 'Care Core', 'marketing' => true]);
+        if (!Auth::user()) {
+            // The front page introduces the demonstration. A real installation has nothing to show a stranger: go straight to sign-in.
+            return \App\Core\Config::demo() ? $this->view('home/public', ['title' => 'Care Core', 'marketing' => true]) : $this->redirect('/login');
+        }
         $org = $this->orgId();
         $today = Clock::today();
         $soon = date('Y-m-d', strtotime($today . ' +30 days'));

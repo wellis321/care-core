@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Create an organisation and its first administrator, for a new installation.
  *   php scripts/create-organisation.php "Organisation name" admin@example.org
- * Prints a one-time invitation link: the administrator opens it and chooses their own password.
+ * Where email is set up the administrator is emailed their invitation; otherwise a one-time link is printed for you to pass on.
  */
 require dirname(__DIR__) . '/app/bootstrap.php';
 
@@ -38,5 +38,10 @@ try {
 } catch (Throwable $e) {
     fwrite(STDERR, 'Could not create it: ' . $e->getMessage() . "\n");
     exit(1);
+}
+$orgId = (int) DB::value('SELECT id FROM organisations WHERE slug = ?', [$slug]);
+if (\App\Core\Mailer::configured() && \App\Modules\Identity\AccountMail::invite($orgId, $email, (string) $token)) {
+    echo "Created \"$name\".\nAn invitation was emailed to $email (the link in it works once and lasts 7 days).\n";
+    exit(0);
 }
 echo "Created \"$name\".\nGive $email this one-time link (valid 7 days) to choose a password:\n" . \App\Core\Config::appUrl() . "/invite/$token\n";
