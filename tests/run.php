@@ -19,6 +19,7 @@ if (!str_contains((string) App\Core\Config::get('DB_NAME'), 'test')) {
 
 // Start every run from a clean database.
 DB::pdo()->exec(file_get_contents(dirname(__DIR__) . '/database/schema.sql'));
+DB::reset();   // the schema file sets the connection's text rules; the tests must run on a connection made the way the application makes one
 
 $GLOBALS['__tests'] = [];
 $GLOBALS['__fail'] = 0;
