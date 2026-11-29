@@ -99,10 +99,15 @@ if (isset($q['__spacing'])) {
     unset($q['__spacing']);
     ob_start(static function ($html) { header_remove('Content-Length'); return str_replace('</head>', '<link rel="stylesheet" href="/__spacing.css"></head>', $html); });
 }
+if ($path === '/__menu.js') { header('Content-Type: application/javascript'); echo "window.addEventListener('load',function(){var b=document.querySelector('.nav-toggle');if(b)b.click();});"; return true; }
 if (isset($q['__probe'])) {
     $axe = $q['__probe'] === 'axe'; unset($q['__probe']);
     // Care Core sends a Content-Length for the page as it made it: drop it, or the browser cuts off what is added here.
     ob_start(static function ($html) use ($axe) { header_remove('Content-Length'); return str_replace('</body>', ($axe ? '<script src="/__axe.js"></script>' : '') . '<script src="/__probe.js?axe=' . ($axe ? '1' : '0') . '"></script></body>', $html); });
+}
+if (isset($q['__menu'])) {   // open the phone menu, so that what is inside it is checked too. Added after the probe, so it is pressed before the page is measured
+    unset($q['__menu']);
+    ob_start(static function ($html) { header_remove('Content-Length'); return str_replace('</body>', '<script src="/__menu.js"></script></body>', $html); });
 }
 if (isset($q['__rect'])) {
     $sel = (string) $q['__rect']; unset($q['__rect']);

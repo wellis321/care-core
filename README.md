@@ -139,3 +139,8 @@ It does not open collapsed sections, show error messages or try a screen reader:
 ## Privacy, terms and security pages
 
 `/privacy`, `/terms` and `/security` (and `docs/security`, `docs/limits`) describe the real service, with demonstration wording only in demo mode. They state the backup arrangements of the installation we host (nightly; 14 kept on the server; locked copies three weeks on it and up to 90 days away), what is held, and what is sent elsewhere. **Change them when any of that changes**, and when a "not built yet" thing is built. Wrong-password records are cleared after a day.
+
+## Phones
+
+Below 48rem the menu folds behind a **Menu** button (`public/assets/nav.js`, loaded in the head so it never flashes open; without JavaScript every link is simply there). A table that staff use on a phone is marked `class="list stack"`, with `data-label` on each cell, the value wrapped in a `<span>`, and table roles in the markup: below 36rem each row becomes a block. Rules are in `a11y.css`. The audit checks the open menu too (`?__menu=1`). Do the same for any new staff screen, and look at it at 375px.
+

@@ -10,16 +10,16 @@ $fmt = static fn($n) => rtrim(rtrim(number_format((float) $n, 1), '0'), '.'); ?>
   <section class="card section">
     <h2>Your leave</h2>
     <?php if ($list): ?>
-    <div class="tablewrap"><table class="list">
-      <thead><tr><th>What</th><th>When</th><th class="right">Days</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead>
-      <tbody>
+    <div class="tablewrap"><table class="list stack" role="table">
+      <thead role="rowgroup"><tr role="row"><th role="columnheader">What</th><th role="columnheader">When</th><th role="columnheader" class="right">Days</th><th role="columnheader">Status</th><th role="columnheader"><span class="sr">Actions</span></th></tr></thead>
+      <tbody role="rowgroup">
       <?php foreach ($list as $a): ?>
-        <tr>
-          <td><?= $e($kinds[$a['kind']]) ?></td>
-          <td><?= View::date($a['starts_on']) ?><?= $a['ends_on'] ? ($a['ends_on'] !== $a['starts_on'] ? ' to ' . View::date($a['ends_on']) : '') : ' (still off)' ?></td>
-          <td class="right"><?= $a['days'] !== null ? $e($fmt($a['days'])) : '—' ?></td>
-          <td><span class="chip"><?= $e($st[$a['status']]) ?></span><?= $a['decision_note'] ? '<br><span class="muted small">' . $e($a['decision_note']) . '</span>' : '' ?></td>
-          <td class="right">
+        <tr role="row">
+          <td role="cell" class="stack-title"><?= $e($kinds[$a['kind']]) ?></td>
+          <td role="cell" data-label="When"><span><?= View::date($a['starts_on']) ?><?= $a['ends_on'] ? ($a['ends_on'] !== $a['starts_on'] ? ' to ' . View::date($a['ends_on']) : '') : ' (still off)' ?></span></td>
+          <td role="cell" class="right" data-label="Days"><span><?= $a['days'] !== null ? $e($fmt($a['days'])) : '—' ?></span></td>
+          <td role="cell" data-label="Status"><span><span class="chip"><?= $e($st[$a['status']]) ?></span><?= $a['decision_note'] ? '<br><span class="muted small">' . $e($a['decision_note']) . '</span>' : '' ?></span></td>
+          <td role="cell" class="right">
             <?php if ($a['kind'] === 'sickness' && $a['status'] === 'approved' && $a['ends_on'] === null): ?>
               <form method="post" action="/leave/<?= $e($a['uuid']) ?>/back" class="row-actions"><?= Csrf::field() ?><label class="sr" for="back_<?= $e($a['uuid']) ?>">Last day off</label><input id="back_<?= $e($a['uuid']) ?>" type="date" name="ends_on" max="<?= $e($today) ?>" value="<?= $e($today) ?>"><button class="btn btn-secondary" type="submit">I am back</button></form>
             <?php elseif ($a['kind'] !== 'sickness' && ($a['status'] === 'requested' || ($a['status'] === 'approved' && $a['starts_on'] > $today))): ?>

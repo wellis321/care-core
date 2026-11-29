@@ -36,6 +36,7 @@ def pages(ids):
         ('admin', '/'), ('admin', '/admin'), ('admin', '/admin/users'), ('admin', '/admin/integrations'), ('admin', '/admin/import'), ('admin', '/admin/checklists'), ('admin', '/admin/reconcile'), ('admin', '/admin/email'),
         ('admin', '/admin/signin-security'), ('admin', '/admin/single-sign-on'), ('admin', '/admin/my-work'), ('admin', '/admin/modules'), ('admin', '/people/' + i['staff']), ('admin', '/activity'),
         ('staff', '/admin'),   # a page they may not open: the "no access" page
+        ('staff', '/?__menu=1'), ('manager', '/people?__menu=1'), ('admin', '/admin?__menu=1'), (None, '/docs?__menu=1'),   # the phone menu, open
         ('admin', '/__result?page=codes'), (None, '/__result?page=applied'), ('staff', '/__result?page=continue'), ('admin', '/__result?page=import'), ('admin', '/__result?page=imported'),   # screens that follow a form
     ] + [(None, '/docs/' + slug) for slug in sorted(f[:-4] for f in os.listdir(os.path.join(ROOT, 'app/Views/docs/pages')) if f.endswith('.php'))] + [   # every documentation page
     ]

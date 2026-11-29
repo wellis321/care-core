@@ -29,6 +29,7 @@ $reveal = Session::takeReveal();
 <?php if ($marketing): ?><link rel="stylesheet" href="/assets/home.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/home.css') ?>"><?php endif; ?>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/a11y.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/a11y.css') ?>">
+<?php if (!$marketing): ?><script src="/assets/nav.js?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/nav.js') ?>"></script><?php endif; ?>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -48,6 +49,8 @@ $reveal = Session::takeReveal();
 <header class="topbar">
   <div class="topbar__in">
     <a class="brand" href="/"><span class="brand__mark" aria-hidden="true">C</span>Care Core</a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-menu">Menu<?php if ($user && ($pending = \App\Modules\Staff\ProfileChanges::queueFor($user))): ?> <span class="badge"><?= count($pending) ?><span class="sr"> waiting for approval</span></span><?php endif; ?></button>
+    <div class="topbar__menu" id="site-menu">
     <?php if (!$user): ?>
     <nav class="topnav" aria-label="Main">
       <a href="/about"<?= $active('/about') ?>>About</a>
@@ -80,6 +83,7 @@ $reveal = Session::takeReveal();
       <form method="post" action="/logout"><?= Csrf::field() ?><button class="linkbtn" type="submit">Sign out</button></form>
     </div>
     <?php endif; ?>
+    </div>
   </div>
 </header>
 <?php endif; ?>

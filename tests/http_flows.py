@@ -271,6 +271,8 @@ check('staff cannot add compliance records to anyone', staff_c.post('/me', {'reg
 check('an unknown kind of record is a 404', admin.post('/people/' + cal + '/record', {}, action='/people/' + cal + '/compliance/bogus')[0] == 404)
 check('a manager who opens their own staff record is sent to My profile (no approving their own changes)', mgr_c.get('/people/' + link(admin.get('/people?q=Isla')[1], r'/people/([0-9a-f-]{36})') + '/record')[2].endswith('/me'))
 
+st, body, _ = Client('staff@demo.lochview.test').get('/')
+check('the menu can fold on a phone: a Menu button that names what it opens, with the links and sign out inside', 'class="nav-toggle" aria-expanded="false" aria-controls="site-menu"' in body and body.index('id="site-menu"') < body.index('My profile') < body.index('Sign out') and '/assets/nav.js' in body, st)
 print('--- public information pages, documentation, and passwords')
 for path, needs in [('/privacy', ['What it holds', 'every night', '90 days', 'date of birth']), ('/terms', ['What Care Core is for']), ('/security', ['tried restoring one'])]:
     st, body, _ = Client().get(path)

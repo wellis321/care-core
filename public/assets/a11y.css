@@ -47,3 +47,32 @@ body .demo-banner a, body .demo-banner a.demo-banner__back { color: #fff; opacit
 .srow .st.gold, .gold { color: #5c430c; }
 .rg-fine { color: var(--ink-soft, #2f484b); }
 .rg-demo-main span { color: #2f2408; }
+
+/* The menu. On a computer the wrapper takes no part in the layout. On a phone, with JavaScript, the links fold behind a Menu button. */
+.topbar__menu { display: contents; }
+.nav-toggle { display: none; }
+@media (max-width: 48rem) {
+  .js .nav-toggle { display: inline-flex; align-items: center; gap: .5rem; margin-left: auto; min-height: 44px; padding: 0 1.1rem; font: inherit; font-weight: 600; color: #fff; background: transparent; border: 1px solid rgba(255,255,255,.55); border-radius: var(--radius, 6px); cursor: pointer; }
+  .js .nav-toggle[aria-expanded="true"] { background: rgba(255,255,255,.16); }
+  .js .topbar__in { gap: .5rem; padding-block: .4rem; }
+  .js .topbar__menu { display: none; }
+  .js .topbar__menu.is-open { display: block; flex-basis: 100%; padding-bottom: .6rem; border-top: 1px solid rgba(255,255,255,.2); }
+  .js .topbar__menu .topnav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem .5rem; padding-top: .5rem; }
+  .js .topbar__menu .topnav a { display: flex; align-items: center; min-height: 44px; font-size: 1rem; white-space: normal; }
+  .js .topbar__menu .topbar__user { justify-content: space-between; flex-wrap: wrap; margin: .6rem 0 0; padding-top: .6rem; border-top: 1px solid rgba(255,255,255,.2); white-space: normal; }
+  .js .topbar__menu .topbar__user .who, .js .topbar__menu .topbar__user .linkbtn { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; }
+}
+
+/* A table marked "stack" becomes one block for each row on a phone, each value beside its heading, so nothing is squeezed or cut off.
+   The roles in the markup keep it a table to a screen reader. */
+@media (max-width: 36rem) {
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: auto; }
+  table.stack thead { position: absolute; left: -10000px; }   /* off the screen: each value shows its own heading, and a screen reader still has the real one */
+  table.stack tr { padding: .75rem .9rem; border-bottom: 1px solid var(--rule, #dcd8cd); }
+  table.stack tr:last-child { border-bottom: 0; }
+  body table.stack td, body table.stack td.right, body table.stack td.nowrap { border: 0; padding: .2rem 0; text-align: left; white-space: normal; width: auto; }
+  table.stack td[data-label] { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: .6rem; align-items: baseline; }
+  table.stack td[data-label]::before { content: attr(data-label); font-size: .85rem; color: var(--ink-soft, #2f484b); }
+  table.stack td.stack-title { font-weight: 600; }
+  table.stack td .row-actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-start; margin-top: .35rem; }
+}
