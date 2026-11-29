@@ -131,3 +131,7 @@ Keep it at 0 problems, and add a new page to `pages()`. What makes it pass:
 - `partials/field.php` gives a field a unique id when the same field appears in more than one form on a page.
 
 It does not open collapsed sections, show error messages or try a screen reader: those still need a person.
+
+## Made-up addresses are never emailed
+
+`Mailer::madeUp()` recognises the endings kept for tests and examples (`.invalid`, `.test`, `.example`, `.localhost`, `example.com/net/org`). Such an address is never put to a real mail server (bounces harm the sending mailbox); the email log says why. A stand-in server on this machine and the test stand-in still receive them. The same method is in Care Core, Incident Core and Policy Core: change them together.

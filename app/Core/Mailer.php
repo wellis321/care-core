@@ -34,6 +34,22 @@ final class Mailer
         return !Config::demo() && (string) Config::get('SMTP_HOST', '') !== '' && filter_var(self::from(), FILTER_VALIDATE_EMAIL) !== false;
     }
 
+    /**
+     * An address that can never receive mail: the endings set aside for tests and examples (RFC 2606 and 6761). Sample and
+     * demonstration people have them. Trying them only makes bounces, which harm the standing of the mailbox we send from.
+     */
+    public static function madeUp(string $address): bool
+    {
+        $domain = strtolower(rtrim(substr((string) strrchr(trim($address), '@'), 1), '.'));
+        return preg_match('/(^|\.)(invalid|test|example|localhost)$|(^|\.)example\.(com|net|org)$/', $domain) === 1;
+    }
+
+    /** Would this message go to a real mail server although nobody can receive it? A stand-in on this same machine (for testing) is let through. */
+    private static function undeliverable(string $to): bool
+    {
+        return self::$transport === null && self::madeUp($to) && !in_array(strtolower(trim((string) Config::get('SMTP_HOST'))), ['127.0.0.1', 'localhost', '::1'], true);
+    }
+
     /** Send one message. Returns whether the mail server accepted it; never throws. $html is the body inside our plain wrapper. */
     public static function send(?int $orgId, string $kind, string $to, string $subject, string $html, bool $evenInDemo = false): bool
     {
@@ -46,6 +62,9 @@ final class Mailer
             }
             if (filter_var($to, FILTER_VALIDATE_EMAIL) === false) {
                 throw new \RuntimeException('That is not an email address.');
+            }
+            if (self::undeliverable($to)) {
+                throw new \RuntimeException('Not sent: that is a made-up address (an ending kept for tests and examples), so no mail can reach it.');
             }
             $html = self::wrap($html);
             if (self::$transport !== null) {

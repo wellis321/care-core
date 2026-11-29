@@ -207,3 +207,33 @@ test('email: upgrading an existing database gives the same tables as a new one',
     DB::pdo()->exec((string) file_get_contents(ROOT_PATH . '/database/migrations/0017_email.sql'));
     eq(['email_log' => $cols('email_log'), 'password_resets' => $cols('password_resets'), 'users' => $cols('users')], $fresh);
 });
+
+test('email: a made-up address is never put to a real mail server', function () {
+    foreach (['a@sample.invalid', 'a@demo.lochview.test', 'A@HOUSE.TEST', 'a@x.localhost', 'a@example.com', 'a@mail.example.org', 'a@example.net.'] as $m) {
+        ok(Mailer::madeUp($m), "$m is recognised as made up");
+    }
+    foreach (['a@findcarescotland.com', 'a@gmail.com', 'a@example.co.uk', 'a@myexample.com', 'a@test.nhs.scot', 'a@invalid-homes.org', 'a@contest.org', 'no-at-sign'] as $m) {
+        ok(!Mailer::madeUp($m), "$m is treated as real");
+    }
+    $org = Fx::org();
+    Mailer::$transport = null;
+    putenv('DEMO_MODE=false');
+    putenv('SMTP_HOST=smtp.nowhere.invalid');
+    putenv('SMTP_PORT=1');
+    putenv('MAIL_FROM=accounts@realdomain.org');
+    $why = static fn(): string => (string) DB::value('SELECT error FROM email_log ORDER BY id DESC LIMIT 1');
+    try {
+        ok(!Mailer::send($org, 'test', 'nobody@sample.invalid', 'Made up', '<p>x</p>'));
+        ok(str_contains($why(), 'made-up address'), 'refused before the mail server is contacted, and the log says why: ' . $why());
+        ok(!Mailer::send($org, 'test', 'someone@realdomain.org', 'Real', '<p>x</p>'));
+        ok($why() !== '' && !str_contains($why(), 'made-up'), 'an ordinary address does go on to the mail server (which here does not exist)');
+        putenv('SMTP_HOST=127.0.0.1');
+        ok(!Mailer::send($org, 'test', 'nobody@sample.invalid', 'Local stand-in', '<p>x</p>'));
+        ok(!str_contains($why(), 'made-up'), 'a stand-in mail server on this machine may still be given test addresses');
+    } finally {
+        putenv('DEMO_MODE=true');
+        putenv('SMTP_HOST');
+        putenv('SMTP_PORT');
+        putenv('MAIL_FROM');
+    }
+});
