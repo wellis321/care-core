@@ -237,3 +237,13 @@ test('email: a made-up address is never put to a real mail server', function () 
         putenv('MAIL_FROM');
     }
 });
+
+test('privacy: a wrong password is not remembered for more than a day', function () {
+    DB::insert('login_attempts', ['email' => 'old.attempt@example.test', 'ip' => '203.0.113.9', 'attempted_at' => gmdate('Y-m-d H:i:s', time() - 2 * 86400)]);
+    try {
+        Auth::verifyPassword('nobody.at.all@example.test', 'wrong', '203.0.113.10');
+    } catch (App\Core\DomainException) {
+    }
+    eq(Fx::count('login_attempts', 'email = ?', ['old.attempt@example.test']), 0, 'older than a day is cleared');
+    eq(Fx::count('login_attempts', 'email = ?', ['nobody.at.all@example.test']), 1, 'today\'s still counts towards the limit');
+});

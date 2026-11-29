@@ -29,6 +29,8 @@ use App\Modules\Work\WorkController;
 $router->add('GET', '/about', [DocsController::class, 'about'], null, null, false, false);
 $router->add('GET', '/features', [DocsController::class, 'features'], null, null, false, false);
 $router->add('GET', '/security', [DocsController::class, 'trust'], null, null, false, false);
+$router->add('GET', '/privacy', [DocsController::class, 'privacy'], null, null, false, false);
+$router->add('GET', '/terms', [DocsController::class, 'terms'], null, null, false, false);
 $router->add('GET', '/docs', [DocsController::class, 'index'], null, null, false, false);
 $router->add('GET', '/docs/{slug}', [DocsController::class, 'page'], null, null, false, false);
 

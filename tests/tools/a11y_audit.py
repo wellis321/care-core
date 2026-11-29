@@ -22,7 +22,7 @@ def php(code): return subprocess.run(['php', '-r', 'require "app/bootstrap.php";
 def pages(ids):
     i = ids
     return [  # (who, path)
-        (None, '/'), (None, '/about'), (None, '/features'), (None, '/security'), (None, '/login'), (None, '/forgot'), (None, '/reset/' + 'a' * 64), (None, '/invite/' + 'a' * 64), (None, '/no-such-page'),
+        (None, '/'), (None, '/about'), (None, '/features'), (None, '/security'), (None, '/privacy'), (None, '/terms'), (None, '/login'), (None, '/forgot'), (None, '/reset/' + 'a' * 64), (None, '/invite/' + 'a' * 64), (None, '/no-such-page'),
         (None, '/docs'),
         (None, '/careers/' + i['org']), (None, '/careers/' + i['org'] + '/' + i['vacancy_public']), (None, '/interview/' + i['interview']),
         ('staff', '/login/2fa?__2fa=1'),
@@ -68,7 +68,7 @@ def main():
     fails = 0; aaa = {}; notes = []; total = 0
     # Twice: as the demonstration, every page and role; then as a REAL installation, the pages a stranger sees before signing in (they differ: no demo sign-in buttons, no sales page).
     # As a REAL installation: every signed-in page again (the demonstration hides some sections and disables some forms), and the signed-out pages as they differ there.
-    real = [(who, path) for who, path in pages(ids) if who] + [(None, '/login'), (None, '/forgot'), (None, '/security'), (None, '/docs'), (None, '/no-such-page')]   # '/' sends a stranger to /login there
+    real = [(who, path) for who, path in pages(ids) if who] + [(None, '/login'), (None, '/forgot'), (None, '/security'), (None, '/privacy'), (None, '/terms'), (None, '/docs'), (None, '/no-such-page')]   # '/' sends a stranger to /login there
     for label, env, todo in (('demo', ENV, pages(ids)), ('real', {**ENV, 'DEMO_MODE': 'false'}, real)):
       srv = subprocess.Popen(['php', '-S', 'localhost:8098', '-t', 'public', 'tests/tools/dev-session-router.php'], cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
       try:

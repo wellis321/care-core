@@ -59,9 +59,9 @@
 <div class="note note--warn"><strong>Care Core is a tool, not a compliance certificate.</strong> You remain the data controller for the information in it. The following are your organisation’s decisions and are not automated:</div>
 <ul>
 <li><strong>Lawful basis, privacy notices and records of processing</strong> under UK GDPR, and a data protection impact assessment for care information.</li>
-<li><strong>Retention and deletion.</strong> Care Core keeps history indefinitely and never deletes a person. Agree retention periods, and use the database to archive or remove records when they expire. There is no automated retention tool yet.</li>
-<li><strong>Subject access requests.</strong> There is no export button yet; the data is in the database tables listed in the <a href="/docs/data-model">data model</a>.</li>
-<li><strong>Hosting security.</strong> Keep PHP, the database and the server patched; restrict who can reach the server and the database; take and test backups; protect the <code>.env</code> file and <code>APP_KEY</code>.</li>
+<li><strong>Retention and deletion.</strong> Care Core keeps history indefinitely and never deletes a person. Agree retention periods, and use the database to archive or remove records when they expire. It can list leavers past a number of years you set (see <a href="/docs/staff-documents">Staff documents</a>), but nothing is archived or deleted automatically.</li>
+<li><strong>Subject access requests.</strong> <em>Download everything held about the person</em>, on the Documents fold of their record, gives one file of what Care Core holds about them. Checking it and answering the request is yours. Other products hold their own records.</li>
+<li><strong>Hosting security.</strong> Keep PHP, the database and the server patched; restrict who can reach the server and the database; take and test backups; protect the <code>.env</code> file and <code>APP_KEY</code>. In the installation we host, we do this: a backup every night, a locked copy kept away from the server, and a restore that has been tried.</li>
 <li><strong>Who gets an administrator role.</strong> Give it to as few people as possible.</li>
 <li><strong>Penetration testing and a formal security review</strong> before storing real data.</li>
 </ul>

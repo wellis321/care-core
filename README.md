@@ -135,3 +135,7 @@ It does not open collapsed sections, show error messages or try a screen reader:
 ## Made-up addresses are never emailed
 
 `Mailer::madeUp()` recognises the endings kept for tests and examples (`.invalid`, `.test`, `.example`, `.localhost`, `example.com/net/org`). Such an address is never put to a real mail server (bounces harm the sending mailbox); the email log says why. A stand-in server on this machine and the test stand-in still receive them. The same method is in Care Core, Incident Core and Policy Core: change them together.
+
+## Privacy, terms and security pages
+
+`/privacy`, `/terms` and `/security` (and `docs/security`, `docs/limits`) describe the real service, with demonstration wording only in demo mode. They state the backup arrangements of the installation we host (nightly; 14 kept on the server; locked copies three weeks on it and up to 90 days away), what is held, and what is sent elsewhere. **Change them when any of that changes**, and when a "not built yet" thing is built. Wrong-password records are cleared after a day.

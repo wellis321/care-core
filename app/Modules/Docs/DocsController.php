@@ -44,6 +44,16 @@ final class DocsController extends Controller
         return $this->view('info/features', ['title' => 'Features']);
     }
 
+    public function privacy(Request $r, array $p = []): Response
+    {
+        return $this->view('info/privacy', ['title' => 'Privacy']);
+    }
+
+    public function terms(Request $r, array $p = []): Response
+    {
+        return $this->view('info/terms', ['title' => 'Terms of use']);
+    }
+
     public function trust(Request $r, array $p = []): Response
     {
         return $this->view('info/security', ['title' => 'Security and privacy']);

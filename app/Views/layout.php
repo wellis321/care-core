@@ -114,7 +114,7 @@ $reveal = Session::takeReveal();
     }
     echo implode(' · ', $links); ?> · <a href="https://findcarescotland.com/software">All software for providers</a> · <a href="https://docs.findcarescotland.com/products/care-core.html">Documentation</a> · <a href="https://findcarescotland.com/">Find Care Scotland directory</a></p>
   <?php endif; ?>
-  <p class="footlinks"><a href="/about">About</a> · <a href="/features">Features</a> · <a href="/docs">Documentation</a> · <a href="/security">Security and privacy</a> · <a href="/docs/faq">Questions</a></p>
+  <p class="footlinks"><a href="/about">About</a> · <a href="/features">Features</a> · <a href="/docs">Documentation</a> · <a href="/security">Security and privacy</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/docs/faq">Questions</a></p>
 </div></footer>
 </body>
 </html>

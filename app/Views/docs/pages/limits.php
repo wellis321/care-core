@@ -13,7 +13,7 @@
 <tr><td><strong>Care planning</strong></td><td>Care needs and contacts are operational facts. There are no care plans, daily notes, medication records or incident reports.</td></tr>
 <tr><td><strong>Groups and role mapping from Entra</strong></td><td>Roles are set in Care Core, not derived from Entra groups. <em>Planned.</em></td></tr>
 <tr><td><strong>Retention and subject access tools</strong></td><td>There is a list of leavers past a retention period you set and a one-file “everything held about this person” export (see <a href="/docs/staff-documents">Staff documents</a>). There is no automatic archiving or deletion, and the export covers Care Core only.</td></tr>
-<tr><td><strong>Reporting</strong></td><td>Beyond the dashboard, the due-soon list and the activity log, there are no report builders or exports.</td></tr>
+<tr><td><strong>Reporting</strong></td><td>There is no report builder. Beyond the dashboard, the due-soon list, the evidence pack and the activity log, the exports are everything about one person, and everything for a whole organisation (run by whoever hosts it: see <a href="/docs/operations">Operations</a>).</td></tr>
 <tr><td><strong>Multiple organisations in one sign-in</strong></td><td>A login belongs to one organisation.</td></tr>
 <tr><td><strong>Languages</strong></td><td>British English only.</td></tr>
 </tbody></table></div>

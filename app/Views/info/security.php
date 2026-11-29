@@ -23,7 +23,7 @@
   <div class="sec-card"><span class="num">06</span><h2>Safe sign-in</h2><p>Microsoft sign-in with full token checks, rate-limited password sign-in, private session cookies, and protection against forged forms and injected scripts.</p></div>
 </div>
 <section class="honest"><h2>What we do not claim</h2>
-  <p>Care Core is a tool, not a certificate. You remain the data controller. Lawful basis, privacy notices, retention periods, subject access requests, backups, server patching and a security review before real data goes in are your organisation&rsquo;s responsibility. Multi-factor authentication for password sign-in, automated retention and a subject-access export are not built yet (Microsoft sign-in lets you apply your tenant&rsquo;s multi-factor rules).</p>
+  <p>Care Core is a tool, not a certificate, and it has not had an independent security review. Your organisation remains the data controller: the lawful basis, your privacy notices, how long records are kept and answering requests from the people they are about are yours to decide, with a one-file export of everything held about a person to help. In the installation we host, we back up every night, keep a locked copy away from the server and have tried restoring one; anyone running Care Core themselves is responsible for their own backups and server. Care Core does not delete old records by itself.</p>
   <p><a href="/docs/security">Read the full security and privacy page</a> &middot; <a href="/docs/limits">What it does not do yet</a> &middot; <a href="/docs/faq">Questions and answers</a></p>
 </section>
 </div></div>

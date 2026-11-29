@@ -40,6 +40,7 @@ final class Auth
         $ok = password_verify($password, (string) $hash) && $user && UserRepo::canSignIn($user) && \App\Modules\Identity\Oidc::passwordAllowed((string) $user['role']);
         if (!$ok) {
             Database::insert('login_attempts', ['email' => mb_substr($email, 0, 190), 'ip' => mb_substr($ip, 0, 45), 'attempted_at' => gmdate('Y-m-d H:i:s')]);
+            Database::run('DELETE FROM login_attempts WHERE attempted_at < ?', [gmdate('Y-m-d H:i:s', time() - 86400)]);   // only the last fifteen minutes count; nothing older than a day is kept
             throw new DomainException('That email address or password is not right.');
         }
         return $user;

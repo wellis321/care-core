@@ -272,6 +272,11 @@ check('an unknown kind of record is a 404', admin.post('/people/' + cal + '/reco
 check('a manager who opens their own staff record is sent to My profile (no approving their own changes)', mgr_c.get('/people/' + link(admin.get('/people?q=Isla')[1], r'/people/([0-9a-f-]{36})') + '/record')[2].endswith('/me'))
 
 print('--- public information pages, documentation, and passwords')
+for path, needs in [('/privacy', ['What it holds', 'every night', '90 days', 'date of birth']), ('/terms', ['What Care Core is for']), ('/security', ['tried restoring one'])]:
+    st, body, _ = Client().get(path)
+    check(f'{path} can be read without signing in and says what is held and done', st == 200 and all(n in body for n in needs), st)
+st, body, _ = Client().get('/security')
+check('the security page no longer says two-step sign-in or a subject access export are missing', 'not built yet' not in body)
 anon = Client()
 for path, needle in [('/about', 'One record of your people'), ('/features', 'Everything Care Core does'), ('/security', 'Built to be trusted'), ('/docs', 'Everything Care Core does, explained'), ('/docs/leavers', 'Show what will happen'), ('/docs/webhooks', 'X-CareCore-Signature'), ('/docs/scim', 'Provisioning from Entra')]:
     s, h, _ = anon.get(path)
