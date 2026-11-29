@@ -12,6 +12,7 @@
 <tr><td><code>scripts/import.php</code></td><td>Checks (or, with <code>--commit</code>, performs) an import. See <a href="/docs/import">Importing data</a>.</td></tr>
 <tr><td><code>scripts/backup.php [--keep=14] [--to=DIR]</code></td><td>Backs up the database and <code>storage/uploads/</code> to <code>storage/backups/</code>, with checksums and a manifest.</td></tr>
 <tr><td><code>scripts/restore-check.php FILE --into=SCRATCH_DB</code></td><td>Proves a backup restores: loads it into a scratch database and compares every table's rows and the files with the manifest. Never touches the live database.</td></tr>
+<tr><td><code>scripts/export-organisation.php SLUG [--to=DIR] [--password-stdin]</code></td><td>Everything held for one organisation, in one zip it can open: a spreadsheet file and an exact file for every kind of record, its uploaded files, a README and a manifest with checksums. Sign-in secrets are left out and listed; National Insurance numbers and bank details come out readable, so lock it with <code>--password-stdin</code>. It refuses to run if a table or a secret-looking column has not been accounted for. <code>--check</code> writes nothing and confirms that.</td></tr>
 <tr><td><code>scripts/deliver-events.php</code></td><td>Sends queued webhooks.</td></tr>
 <tr><td><code>scripts/reconcile.php [--fix]</code></td><td>Consistency check.</td></tr>
 <tr><td><code>scripts/demo-reset.php</code></td><td>Rebuilds the demo (demo installations only).</td></tr>
