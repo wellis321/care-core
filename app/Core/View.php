@@ -18,7 +18,38 @@ final class View
         if ($layout === '') {
             return $content;
         }
-        return self::partial($layout, $data + ['content' => $content, 'title' => $data['title'] ?? 'Care Core']);
+        return self::partial($layout, $data + ['content' => self::tables($content), 'title' => $data['title'] ?? 'Care Core']);
+    }
+
+    /**
+     * Every table sits in a box that scrolls sideways on its own, so a wide table never pushes a phone's page sideways, and that box can be reached
+     * and scrolled with the keyboard and says what it is (its caption, or the heading above it). Done here, once, so no page can forget.
+     * A table already inside a .tablewrap keeps its box and gains the same reach and name.
+     */
+    public static function tables(string $html): string
+    {
+        if (!str_contains($html, '<table')) {
+            return $html;
+        }
+        $used = [];
+        return (string) preg_replace_callback('~(<div class="tablewrap">\s*)?(<table\b[^>]*>.*?</table>)~s', static function (array $m) use ($html, &$used): string {
+            $name = '';
+            if (preg_match('~<caption[^>]*>(.*?)</caption>~s', $m[2][0], $c)) {
+                $name = trim(html_entity_decode(strip_tags($c[1]), ENT_QUOTES, 'UTF-8'));
+            }
+            if ($name === '' && preg_match_all('~<h[1-4][^>]*>(.*?)</h[1-4]>~s', substr($html, 0, $m[0][1]), $h)) {
+                $name = trim(html_entity_decode(strip_tags((string) end($h[1])), ENT_QUOTES, 'UTF-8'));
+            }
+            $name = $name === '' ? 'Table' : 'Table: ' . mb_substr((string) preg_replace('/\s+/', ' ', $name), 0, 80);
+            $used[$name] = ($used[$name] ?? 0) + 1;
+            if ($used[$name] > 1) {
+                $name .= ' (' . $used[$name] . ')';
+            }
+            $attr = ' tabindex="0" role="region" aria-label="' . self::e($name) . '">';
+            return $m[1][0] !== '' && $m[1][1] >= 0
+                ? '<div class="tablewrap"' . $attr . $m[2][0]
+                : '<div class="tablescroll"' . $attr . $m[2][0] . '</div>';
+        }, $html, -1, $n, PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL);
     }
 
     /** @param array<string,mixed> $data */

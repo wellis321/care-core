@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/assets/story.css">
 <div class="story"><div class="story-wrap">
 <section class="moment">
- <div class="moment-text"><span class="when"><i class="fas fa-user-minus"></i> One change, everywhere</span><h3>Record a last day once</h3>
+ <div class="moment-text"><span class="when"><i class="fas fa-user-minus"></i> One change, everywhere</span><h2 class="h3">Record a last day once</h2>
   <p>Recording a leaver ends the employment, the team places and the key worker links, creates the follow-up tasks, and sets the login to stop after that day. Nobody has to remember each system.</p></div>
  <div class="scene" aria-hidden="true"><div class="scene-bar"><span class="dot"></span>Leaver: last day 31 March<span class="tag">Care Core</span></div><div class="scene-body">
    <div class="srow"><i class="fas fa-briefcase lead"></i><div><div class="t">Employment ended</div><div class="s">Support worker</div></div><span class="st">Done</span></div>

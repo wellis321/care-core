@@ -1,0 +1,47 @@
+/* Care Core: the accessibility layer. Loaded LAST on every page, so it wins over app.css, the suite kit and the page stylesheets.
+   `python3 tests/tools/a11y_audit.py` checks every page against it: keep that at 0 problems.
+   Colour: text meets the enhanced 7:1 contrast. Targets: anything pressed is at least 24px, and buttons and fields are 44px.
+   Focus: a 3px outline with a gap, light on dark surfaces. Reflow: nothing scrolls sideways at 320px. */
+:root { --muted: var(--ink-soft, #2f484b); --focus: #3f2766; }
+.muted, .hint, .small.muted, .eyebrow { color: var(--ink-soft, #2f484b); }
+::placeholder { color: #4b5d60; opacity: 1; }
+main:focus { outline: none; }
+a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]) { scroll-margin-top: 5rem; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.btn, a.btn, button.btn, button, .btn-sm, input[type="submit"] { min-height: 44px; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select { min-height: 44px; }
+input[type="checkbox"], input[type="radio"] { width: max(1.5rem, 24px); height: max(1.5rem, 24px); flex: none; accent-color: var(--ink, #0d2b2e); }
+td a, th a, dd a, dt a, li > a:only-child, .who, .more, summary { display: inline-block; min-height: 24px; min-width: 24px; }
+body { overflow-wrap: break-word; }
+code, pre { overflow-wrap: anywhere; }
+@media (forced-colors: active) { :focus-visible { outline: 3px solid Highlight; } }
+/* A link that stands on its own (not inside a sentence) is a target in its own right: at least 24px high. */
+:where(div, section, header, footer, nav, aside, article, form, fieldset, h1, h2, h3, h4, .demo-banner, .topbar) > a { display: inline-block; min-height: 24px; min-width: 24px; }
+table.list .btn, .row-actions .btn { min-height: 44px; }
+.stats a:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+/* On the dark bands (top bar, demonstration notice, footer) muted text and the focus outline must be light to be seen. */
+footer .muted, footer .small, .topbar .muted, .demo-banner .muted { color: #dfe7e7; }
+.topbar :focus-visible, .demo-banner :focus-visible, footer :focus-visible { outline-color: #fff; }
+body .demo-banner a, body .demo-banner a.demo-banner__back { display: inline-block; min-height: 24px; padding-block: .15rem; }
+.sitefoot .muted, .sitefoot .small, .sitefoot a { color: #dfe7e7; }
+.sitefoot :focus-visible { outline-color: #fff; }
+h2.h3 { font-size: 1.17em; }   /* a heading that must be second-level for the outline but reads as a third-level one */
+strong > a, .plainlist a { display: inline-block; min-height: 24px; }
+/* Tables: View::tables() puts each in a box that scrolls sideways by itself. Relative, so text hidden for screen readers inside it cannot widen the page. */
+.tablescroll, .tablewrap { overflow-x: auto; position: relative; max-width: 100%; }
+.tablescroll { margin: 0; }
+.row-actions span > a { display: inline-block; min-height: 24px; }
+/* Reflow at 320px (and with a reader's own text spacing): a box inside a row or grid may shrink below its contents, long words and
+   addresses may break, and a button's words may wrap. Without these a single long email address pushes the page sideways. */
+main :where(div, section, article, form, fieldset, dl, dt, dd, li, ul, ol, header) { min-width: 0; }
+h1, h2, h3, h4, p, li, dd, dt, td, th, a, label, legend, .muted { overflow-wrap: anywhere; }
+.btn, a.btn, button.btn, button { white-space: normal; max-width: 100%; }
+/* A list of facts: the label column takes its natural width only where there is room; on a narrow screen a long label wraps instead of pushing the page. */
+dl.facts { grid-template-columns: minmax(0, max-content) minmax(3rem, 1fr); }
+body .demo-banner strong { color: #f6e7b8; }
+body .demo-banner a, body .demo-banner a.demo-banner__back { color: #fff; opacity: 1; }
+/* Enhanced contrast (7:1) for links and the few coloured labels that fell just short. */
+:root { --brand: var(--brand-deep, #0a4440); --gold-deep: #5c430c; }
+.srow .st.gold, .gold { color: #5c430c; }
+.rg-fine { color: var(--ink-soft, #2f484b); }
+.rg-demo-main span { color: #2f2408; }

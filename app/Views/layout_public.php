@@ -7,6 +7,7 @@
 <meta name="robots" content="<?= !empty($index) ? 'index,follow' : 'noindex' ?>">
 <link rel="stylesheet" href="/assets/app.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/app.css') ?>">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/a11y.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/a11y.css') ?>">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

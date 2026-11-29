@@ -39,7 +39,7 @@
 .moment{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-gap);align-items:center;padding:clamp(2rem,5vw,3.5rem) 0;border-top:1px solid var(--rule)}
 .moment.flip .moment-text{order:2}
 .moment .when{display:inline-flex;gap:.5rem;align-items:center;font-weight:700;font-size:.85rem;color:var(--thistle-deep);background:var(--thistle-tint);padding:.3rem .7rem;margin-bottom:.9rem}
-.moment h3{font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.2;color:var(--ink);margin:0 0 .8rem}
+.moment h3,.moment h2.h3{font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.2;color:var(--ink);margin:0 0 .8rem}
 .moment p{font-size:1.05rem;line-height:1.7;color:var(--ink-soft);margin:0 0 1.1rem}
 .moment ul{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
 .moment li{position:relative;padding-left:1.7rem;color:var(--ink-soft)}

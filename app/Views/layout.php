@@ -28,6 +28,7 @@ $reveal = Session::takeReveal();
 <link rel="stylesheet" href="/assets/suite/suite.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/suite/suite.css') ?>">
 <?php if ($marketing): ?><link rel="stylesheet" href="/assets/home.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/home.css') ?>"><?php endif; ?>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/a11y.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/a11y.css') ?>">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -68,7 +69,7 @@ $reveal = Session::takeReveal();
       <?php if (Auth::can('tasks.view')): ?><a href="/tasks"<?= $active('/tasks') ?>>Tasks</a><?php endif; ?>
       <?php if (Modules::enabled($org, 'staff') && (Auth::user()['person_id'] || Auth::can('staff.manage'))): ?><a href="<?= Auth::user()['person_id'] ? '/leave' : '/leave/team' ?>"<?= $active('/leave') ?>>Leave</a><?php endif; ?>
       <?php if (Auth::user()['person_id']): ?><a href="/me"<?= $active('/me') ?>>My profile</a><?php endif; ?>
-      <?php $waiting = \App\Modules\Staff\ProfileChanges::queueFor($user); if ($waiting || Auth::can('staff.manage')): ?><a href="/approvals"<?= $active('/approvals') ?>>Approvals<?php if ($waiting): ?><span class="badge" aria-label="<?= count($waiting) ?> waiting"><?= count($waiting) ?></span><?php endif; ?></a><?php endif; ?>
+      <?php $waiting = \App\Modules\Staff\ProfileChanges::queueFor($user); if ($waiting || Auth::can('staff.manage')): ?><a href="/approvals"<?= $active('/approvals') ?>>Approvals<?php if ($waiting): ?><span class="badge"><?= count($waiting) ?><span class="sr"> waiting</span></span><?php endif; ?></a><?php endif; ?>
       <?php if (Modules::enabled($org, 'staff') && Auth::can('staff.manage')): ?><a href="/evidence"<?= $active('/evidence') ?>>Evidence</a><?php endif; ?>
       <?php if (Auth::can('audit.view')): ?><a href="/activity"<?= $active('/activity') ?>>Activity</a><?php endif; ?>
       <?php if (Auth::can('*')): ?><a href="/admin"<?= $active('/admin') ?>>Admin</a><?php endif; ?>

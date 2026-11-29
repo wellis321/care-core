@@ -119,3 +119,15 @@ export and retention tools, future-dated moves, import from the three older apps
 ## Backups
 
 `php scripts/backup.php` backs up the database and `storage/uploads/` to `storage/backups/` (checksums and a manifest, last 14 kept); `php scripts/restore-check.php FILE --into=SCRATCH_DB` proves one restores. Schedule the first from cron, and copy the files off the server. See `/docs/operations`.
+
+## Accessibility audit
+
+`python3 tests/tools/a11y_audit.py` (`--quick` for one width) rebuilds the demonstration data in its own database (`care_core_audit_demo`), serves it with `tests/tools/dev-session-router.php` and runs axe-core (WCAG 2.2 AA, best practice, and the stricter 7:1 contrast rule as a note) on every kind of page as staff, manager and administrator, at 1280px, at 320px and at 320px with enlarged text spacing, then the signed-out pages again as a real installation shows them: 249 checks. It also fails a page for sideways scrolling at 320px, a target under 24px, a button or field under 44px, a focus outline under 2px, or clipped text. It needs `../suite-design/tools/axe.min.js` and Chrome. The router is for development only: it signs a request in as a demo login and refuses unless `CC_DEV_ROUTER=1`, the database name contains "demo" and the request comes from this machine.
+
+Keep it at 0 problems, and add a new page to `pages()`. What makes it pass:
+
+- `public/assets/a11y.css` is loaded last on every page (both layouts) and holds the rules: contrast, target sizes, the focus outline, and reflow at 320px. Put accessibility fixes there, not in the page stylesheets.
+- `View::tables()` wraps every table, once, in a box that scrolls sideways by itself, can be reached by keyboard and is named after its caption or the heading above it. Do not wrap tables by hand.
+- `partials/field.php` gives a field a unique id when the same field appears in more than one form on a page.
+
+It does not open collapsed sections, show error messages or try a screen reader: those still need a person.

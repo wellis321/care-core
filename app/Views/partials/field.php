@@ -5,6 +5,11 @@ $e = [View::class, 'e'];
 $value = $value ?? '';
 $error = $error ?? null;
 $id = 'f_' . $name;
+// A page can hold several forms with the same field (a date on each of three record forms). An id must be used once, or every label points at the first.
+$GLOBALS['__field_ids'][$id] = ($GLOBALS['__field_ids'][$id] ?? 0) + 1;
+if ($GLOBALS['__field_ids'][$id] > 1) {
+    $id .= '_' . $GLOBALS['__field_ids'][$id];
+}
 $desc = ($error ? $id . '_err ' : '') . (!empty($hint) ? $id . '_hint' : '');
 ?>
 <div class="form-group<?= !empty($full) ? ' full' : '' ?><?= $error ? ' has-error' : '' ?>">
