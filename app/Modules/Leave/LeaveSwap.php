@@ -51,7 +51,7 @@ final class LeaveSwap
     /** Would a person, after giving up $giving, have other leave on the dates of $taking? */
     private static function clashes(int $personId, array $taking, int $giving): bool
     {
-        return (bool) DB::value("SELECT 1 FROM absences WHERE person_id = ? AND id <> ? AND status IN ('requested','approved') AND starts_on <= ? AND COALESCE(ends_on, '9999-12-31') >= ? LIMIT 1", [$personId, $giving, $taking['ends_on'], $taking['starts_on']]);
+        return (bool) DB::value("SELECT 1 FROM absences WHERE person_id = ? AND id <> ? AND status IN ('requested','approved') AND starts_on <= ? AND (ends_on IS NULL OR ends_on >= ?) LIMIT 1", [$personId, $giving, $taking['ends_on'], $taking['starts_on']]);
     }
 
     public static function propose(int $orgId, int $personId, string $mineUuid, string $theirUuid, string $note, Actor $actor): string

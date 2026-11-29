@@ -215,3 +215,21 @@ test('leave swap: two colleagues exchange approved annual leave, a manager decid
     LeaveRepo::create($org, $a['person_id'], ['kind' => 'unpaid', 'starts_on' => monday(200), 'ends_on' => Clock::addDays(monday(200), 1)], Fx::actor(), true);
     throws(fn() => LeaveSwap::propose($org, $c['person_id'], $uc, $ua, '', Fx::actor()), 'clash');
 });
+
+test('database: no query compares a made-up piece of text with a value, which MariaDB refuses and MySQL allows', function () {
+    // The live servers run MariaDB. COALESCE(a_date, '9999-12-31') >= ? works on MySQL and fails there with "Illegal mix of collations",
+    // so asking for leave gave an error page on the real site while every test passed. Write (a_date IS NULL OR a_date >= ?) instead.
+    $bad = [];
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(ROOT_PATH . '/app', FilesystemIterator::SKIP_DOTS)) as $f) {
+        if ($f->getExtension() !== 'php') {
+            continue;
+        }
+        foreach (file($f->getPathname()) as $n => $line) {
+            if (preg_match('/\b(COALESCE|IFNULL|LEAST|GREATEST)\((?:[^()])*(\'|self::)(?:[^()])*\)\s*(<=|>=|<>|!=|=|<|>)\s*\?/i', $line)
+                || preg_match('/\?\s*(<=|>=|<>|!=|=|<|>)\s*(COALESCE|IFNULL|LEAST|GREATEST)\((?:[^()])*(\'|self::)/i', $line)) {
+                $bad[] = basename($f->getPathname()) . ':' . ($n + 1);
+            }
+        }
+    }
+    eq($bad, [], 'queries that would fail on the live database');
+});

@@ -387,6 +387,6 @@ final class LeaveRepo
     /** @param int|null $except an absence to leave out of the check (when changing it) */
     private static function overlaps(int $personId, string $start, string $end, ?int $except): bool
     {
-        return (bool) DB::value("SELECT 1 FROM absences WHERE person_id = ? AND status IN ('requested','approved') AND starts_on <= ? AND COALESCE(ends_on, '" . self::FAR . "') >= ?" . ($except ? ' AND id <> ' . (int) $except : '') . ' LIMIT 1', [$personId, $end, $start]);
+        return (bool) DB::value("SELECT 1 FROM absences WHERE person_id = ? AND status IN ('requested','approved') AND starts_on <= ? AND (ends_on IS NULL OR ends_on >= ?)" . ($except ? ' AND id <> ' . (int) $except : '') . ' LIMIT 1', [$personId, $end, $start]);
     }
 }
