@@ -8,6 +8,8 @@ declare(strict_types=1);
  * script reads and then deletes.
  *   php scripts/connect-product.php <organisation-slug> "Incident Core" https://incidents.example.org --out=/path/handover.json
  *   php scripts/connect-product.php <organisation-slug> "Policy Core" https://policies.example.org --out=/path/handover.json --scopes=people.read,staff.read,teams.read,webhooks.manage --no-webhook
+ *   php scripts/connect-product.php <organisation-slug> "Digital ID" https://id.example.org --out=/path/handover.json --scopes=people.read,staff.read,compliance.read,webhooks.manage --no-webhook --callback=/care-core-login.php
+ * --callback is the path Care Core sends a person back to after signing them in, for a product that does not use /login/care-core/callback.
  * It refuses if this organisation already has a key of that name, so it cannot quietly pile up keys: revoke the old one first (Admin > Integrations).
  */
 require dirname(__DIR__) . '/app/bootstrap.php';
@@ -28,11 +30,14 @@ $out = '';
 $args = [];
 $scopes = ['people.read', 'staff.read', 'teams.read', 'care.read'];
 $webhook = true;
+$callback = '/login/care-core/callback';
 foreach (array_slice($argv, 1) as $a) {
     if (str_starts_with($a, '--out=')) {
         $out = substr($a, 6);
     } elseif (str_starts_with($a, '--scopes=')) {
         $scopes = array_values(array_filter(array_map('trim', explode(',', substr($a, 9)))));   // for a product that needs a different set (Policy Core: no care.read, but webhooks.manage)
+    } elseif (str_starts_with($a, '--callback=')) {
+        $callback = substr($a, 11);
     } elseif ($a === '--no-webhook') {
         $webhook = false;   // the product asks Care Core for its own webhook once it is connected
     } else {
@@ -42,7 +47,7 @@ foreach (array_slice($argv, 1) as $a) {
 [$slug, $name, $url] = $args + ['', '', ''];
 $url = rtrim((string) $url, '/');
 $org = $slug !== '' ? DB::one('SELECT * FROM organisations WHERE slug = ?', [$slug]) : null;
-if (!$org || trim((string) $name) === '' || $out === '' || UrlGuard::problem($url) !== null) {
+if (!$org || trim((string) $name) === '' || $out === '' || UrlGuard::problem($url) !== null || !preg_match('~^/[A-Za-z0-9_./-]*$~', $callback) || str_contains($callback, '..') || str_starts_with($callback, '//')) {
     fwrite(STDERR, "Usage: php scripts/connect-product.php <organisation-slug> \"Product name\" https://product.example.org --out=/path/handover.json\n" . ($slug !== '' && !$org ? "No organisation has the slug \"$slug\".\n" : ''));
     exit(1);
 }
@@ -54,7 +59,7 @@ if (DB::value('SELECT 1 FROM api_keys WHERE organisation_id = ? AND name = ? AND
 }
 $actor = Actor::system('server');
 try {
-    $h = DB::transaction(function () use ($orgId, $keyName, $name, $url, $actor, $scopes, $webhook) {
+    $h = DB::transaction(function () use ($orgId, $keyName, $name, $url, $actor, $scopes, $webhook, $callback) {
         $key = ApiKeys::create($orgId, $keyName, $scopes, null, null, 120, null, $actor);
         $secret = null;
         if ($webhook) {
@@ -63,7 +68,7 @@ try {
             DB::insert('webhook_endpoints', ['organisation_id' => $orgId, 'url' => $hook, 'secret' => $secret, 'event_types' => '*']);
             Audit::record($orgId, $actor, 'webhook.created', 'webhook', null, 'Added a webhook to ' . $hook);
         }
-        $client = OidcProvider::registerClient($orgId, $name, [$url . '/login/care-core/callback'], $actor);
+        $client = OidcProvider::registerClient($orgId, $name, [$url . $callback], $actor);
         return ['care_core_url' => Config::appUrl(), 'api_key' => $key['token'], 'webhook_secret' => $secret, 'client_id' => $client['client_id'], 'client_secret' => $client['secret']];
     });
 } catch (Throwable $e) {
