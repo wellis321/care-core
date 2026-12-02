@@ -17,15 +17,37 @@ final class Database
             $port = Config::get('DB_PORT', '3306');
             $name = Config::get('DB_NAME', 'care_core');
             $dsn  = "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4";
-            self::$pdo = new PDO($dsn, (string) Config::get('DB_USER', 'root'), (string) Config::get('DB_PASS', ''), [
+            self::$pdo = self::connect(static fn(): PDO => new PDO($dsn, (string) Config::get('DB_USER', 'root'), (string) Config::get('DB_PASS', ''), [
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false,
                 PDO::ATTR_STRINGIFY_FETCHES  => false,
-            ]);
+            ]));
             self::$pdo->exec("SET time_zone = '+00:00'");
         }
         return self::$pdo;
+    }
+
+    /**
+     * Make a connection, trying again if the server cannot be reached. The shared host now and then refuses one ("2002 Operation not permitted") while it
+     * is busy, and a moment later accepts it. Anything else, such as a wrong password, fails at once.
+     * @template T
+     * @param callable():T $make
+     * @param list<int> $waits milliseconds before each further try
+     * @return T
+     */
+    public static function connect(callable $make, array $waits = [150, 500, 1200]): mixed
+    {
+        while (true) {
+            try {
+                return $make();
+            } catch (\PDOException $e) {
+                if ((int) $e->getCode() !== 2002 || !$waits) {
+                    throw $e;
+                }
+                usleep(array_shift($waits) * 1000);
+            }
+        }
     }
 
     public static function reset(): void
