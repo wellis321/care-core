@@ -52,6 +52,7 @@ $router->add('GET', '/oidc/authorize', [SsoProviderController::class, 'authorize
 $router->add('POST', '/oidc/token', [SsoProviderController::class, 'token'], null, null, false, false);
 $router->add('POST', '/oidc/introspect', [SsoProviderController::class, 'introspect'], null, null, false, false);
 $router->add('POST', '/login', [AuthController::class, 'login'], null, null, true, false);
+$router->add('GET', '/session/state', [AuthController::class, 'sessionState'], null, null, false, false);   // asked by assets/keep-work.js
 $router->add('GET', '/login/2fa', [AuthController::class, 'twoFactorForm'], null, null, false, false);
 $router->add('POST', '/login/2fa', [AuthController::class, 'twoFactorCheck'], null, null, true, false);
 $router->add('POST', '/demo/enter', [AuthController::class, 'demoEnter'], null, null, true, false);

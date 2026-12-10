@@ -29,6 +29,7 @@ $reveal = Session::takeReveal();
 <?php if ($marketing): ?><link rel="stylesheet" href="/assets/home.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/home.css') ?>"><?php endif; ?>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/a11y.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/a11y.css') ?>">
+<?php if ($user): ?><meta name="keep-work" content="<?= (int) $user['id'] ?>"><script src="/assets/keep-work.js?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/keep-work.js') ?>" defer></script><?php endif; ?>
 <?php if (!$marketing): ?><script src="/assets/nav.js?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/nav.js') ?>"></script><?php endif; ?>
 </head>
 <body>

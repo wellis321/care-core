@@ -5,6 +5,7 @@ namespace App\Modules\Identity;
 
 use App\Core\Auth;
 use App\Core\Controller;
+use App\Core\Csrf;
 use App\Core\Database as DB;
 use App\Core\DomainException;
 use App\Core\Request;
@@ -201,6 +202,13 @@ final class AuthController extends Controller
         Session::set('pw_at', $at);   // this session made the change, so it carries on; any other session for this login stops
         $this->ok('Your password has been changed.');
         return $this->redirect('/account');
+    }
+
+    /** GET /session/state: who is signed in now and the token their forms need. assets/keep-work.js asks just before sending, so nothing typed is lost. */
+    public function sessionState(Request $r, array $p = []): Response
+    {
+        $u = Auth::user();
+        return Response::json($u ? ['user' => (int) $u['id'], 'csrf' => Csrf::token()] : ['user' => null]);
     }
 
     /** What the account page needs to show about two-step sign-in. @return array<string,mixed> */
