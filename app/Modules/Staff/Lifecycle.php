@@ -95,12 +95,21 @@ final class Lifecycle
             $token = null;
             if (!empty($d['create_login'])) {
                 $email = trim((string) ($d['email'] ?? DB::value('SELECT email FROM persons WHERE id = ?', [$personId]) ?? ''));
-                $existing = DB::one('SELECT id FROM users WHERE person_id = ?', [$personId]);
+                $existing = DB::one('SELECT id, uuid, role, email FROM users WHERE person_id = ?', [$personId]);
                 if (!$existing) {
-                    $created = UserRepo::create($orgId, $personId, $email, $d['login_role'] ?? 'staff', $actor, true);
+                    $role = ($d['login_role'] ?? '') ?: 'staff';
+                    if ($role !== 'staff' && !self::mayGiveRoles($actor)) {
+                        throw new DomainException('Only an administrator can give someone a manager or administrator login. Choose "Member of staff", or ask an administrator.');
+                    }
+                    $created = UserRepo::create($orgId, $personId, $email, $role, $actor, true);
                     $token = $created['invite_token'];
                 } else {
-                    DB::update('users', ['access_ends_on' => null], ['id' => $existing['id']]);   // a returning leaver gets their login back
+                    $restore = ['access_ends_on' => null];   // a returning leaver gets their login back
+                    if ($existing['role'] !== 'staff' && !self::mayGiveRoles($actor)) {
+                        $restore['role'] = 'staff';          // ...but not its old powers unless an administrator brings them back
+                        Audit::record($orgId, $actor, 'user.role_reduced', 'user', $existing['uuid'], 'Login for ' . $existing['email'] . ' came back as a member of staff (was ' . $existing['role'] . ')');
+                    }
+                    DB::update('users', $restore, ['id' => $existing['id']]);
                 }
             }
 
@@ -111,6 +120,12 @@ final class Lifecycle
 
             return ['person_id' => $personId, 'person_uuid' => $personUuid, 'employment_id' => $empId, 'employment_uuid' => $empUuid, 'invite_token' => $token, 'tasks' => $tasks, 'rehire' => $rehire];
         });
+    }
+
+    /** A person signed in as anything other than administrator cannot hand out more than an ordinary staff login. Scripts and SCIM (no user) are trusted. */
+    public static function mayGiveRoles(Actor $actor): bool
+    {
+        return $actor->userId === null || DB::value('SELECT role FROM users WHERE id = ?', [$actor->userId]) === 'admin';
     }
 
     // ── Mover ───────────────────────────────────────────────────────────────

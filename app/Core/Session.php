@@ -5,14 +5,46 @@ namespace App\Core;
 
 final class Session
 {
+    public const IDLE = 7200;        // 2 hours without a request
+    public const ABSOLUTE = 43200;   // 12 hours since signing in
+
     public static function start(bool $secure): void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
         }
+        // This installation's own folder: sites sharing a server must not be able to read or accept each other's sessions.
+        $dir = ROOT_PATH . '/storage/sessions';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0700, true);
+        }
+        if (is_dir($dir) && is_writable($dir)) {
+            session_save_path($dir);
+            ini_set('session.gc_probability', '1');
+            ini_set('session.gc_divisor', '100');
+        }
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.use_only_cookies', '1');
+        ini_set('session.gc_maxlifetime', (string) self::ABSOLUTE);
         session_name('carecore');
         session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax']);
         session_start();
+        self::expire(time());
+    }
+
+    /** End a signed-in session that has been idle too long, or open too long however busy. */
+    public static function expire(int $now): void
+    {
+        if (isset($_SESSION['user_id'])) {
+            $since = (int) ($_SESSION['auth_time'] ?? 0);
+            if ($now - (int) ($_SESSION['seen'] ?? $since) > self::IDLE || $now - $since > self::ABSOLUTE) {
+                $_SESSION = [];
+                if (session_status() === PHP_SESSION_ACTIVE) {
+                    session_regenerate_id(true);
+                }
+            }
+        }
+        $_SESSION['seen'] = $now;
     }
 
     public static function flash(string $type, string $message): void

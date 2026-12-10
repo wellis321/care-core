@@ -33,6 +33,10 @@
   </div>
   <h2>Access</h2>
   <div class="form-group"><label class="check"><input type="checkbox" name="create_login" value="1"<?= !empty($old['create_login']) ? ' checked' : '' ?>> Give them a login (they choose their own password from an invitation link)</label></div>
+  <?php if (\App\Core\Auth::can('*')): ?>
   <div class="form-group"><label for="login_role">Their role in Care Core</label><select id="login_role" name="login_role"><option value="staff">Member of staff: sees colleagues and their own tasks</option><option value="manager"<?= ($old['login_role'] ?? '') === 'manager' ? ' selected' : '' ?>>Manager: manages people, teams and care</option><option value="admin"<?= ($old['login_role'] ?? '') === 'admin' ? ' selected' : '' ?>>Administrator: everything</option></select></div>
+  <?php else: ?>
+  <p class="muted small">Their login will be for a member of staff: they see colleagues and their own tasks. Only an administrator can give a manager or administrator login.</p>
+  <?php endif; ?>
   <div class="actions"><button class="btn btn-primary" type="submit">Start onboarding</button><a class="btn btn-secondary" href="/people">Cancel</a></div>
 </form>

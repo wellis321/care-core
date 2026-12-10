@@ -47,10 +47,11 @@ final class PeopleController extends Controller
             return \App\Core\Router::error(403, 'Not allowed', 'Your role does not allow that.');
         }
         $careOn = Modules::enabled($org, 'care') && Auth::can('care.view');
+        $private = $full || (int) (Auth::user()['person_id'] ?? 0) === $pid;   // hours, reference, why they left: theirs and their managers'
         $data = [
-            'title' => PersonRepo::displayName($person), 'person' => $person, 'full' => $full, 'today' => $today,
+            'title' => PersonRepo::displayName($person), 'person' => $person, 'full' => $full, 'private' => $private, 'today' => $today,
             'employments' => $employments, 'current' => $current,
-            'changes' => $current ? Lifecycle::changes((int) $current['id']) : [],
+            'changes' => $current && $private ? Lifecycle::changes((int) $current['id']) : [],
             'teams' => AssignmentRepo::forPerson($pid), 'careOn' => $careOn,
             'canManage' => Auth::can('staff.manage'), 'canCare' => Auth::can('care.manage') && $careOn,
         ];

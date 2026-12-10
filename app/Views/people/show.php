@@ -57,9 +57,9 @@ $types = ['phone' => 'Phone', 'email' => 'Email', 'address' => 'Address', 'next_
     <tbody>
     <?php foreach ($employments as $em): ?>
       <tr>
-        <td><?= $e($em['job_title']) ?><br><span class="muted small"><?= $e(ucwords(str_replace('_', ' ', $em['contract_type']))) ?><?= $em['hours_per_week'] ? ' · ' . $e(rtrim(rtrim((string) $em['hours_per_week'], '0'), '.')) . ' h/week' : '' ?><?= $em['employee_ref'] ? ' · ' . $e($em['employee_ref']) : '' ?></span></td>
+        <td><?= $e($em['job_title']) ?><?php if ($private): ?><br><span class="muted small"><?= $e(ucwords(str_replace('_', ' ', $em['contract_type']))) ?><?= $em['hours_per_week'] ? ' · ' . $e(rtrim(rtrim((string) $em['hours_per_week'], '0'), '.')) . ' h/week' : '' ?><?= $em['employee_ref'] ? ' · ' . $e($em['employee_ref']) : '' ?></span><?php endif; ?></td>
         <td class="nowrap"><?= View::date($em['start_date']) ?></td>
-        <td class="nowrap"><?= $em['end_date'] ? View::date($em['end_date']) . ($em['leaving_reason'] ? '<br><span class="muted small">' . $e($em['leaving_reason']) . '</span>' : '') : '<span class="chip chip--staff">Current</span>' ?></td>
+        <td class="nowrap"><?= $em['end_date'] ? View::date($em['end_date']) . ($private && $em['leaving_reason'] ? '<br><span class="muted small">' . $e($em['leaving_reason']) . '</span>' : '') : '<span class="chip chip--staff">Current</span>' ?></td>
         <?php if ($full): ?><td><?= $em['manager_uuid'] ? '<a href="/people/' . $e($em['manager_uuid']) . '">' . $e($em['manager_first'] . ' ' . $em['manager_last']) . '</a>' : '<span class="muted">—</span>' ?></td><?php endif; ?>
       </tr>
     <?php endforeach; ?>

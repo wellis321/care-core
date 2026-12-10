@@ -42,10 +42,16 @@ final class TeamController extends Controller
         $tid = (int) $team['id'];
         $today = Clock::today();
         $members = AssignmentRepo::members($tid);
+        $past = AssignmentRepo::past($tid);
+        if (!Auth::can('people.view') && !Auth::can('care.view')) {
+            // Ordinary staff see colleagues only, here as in People and Search: never who is supported.
+            $members = array_values(array_filter($members, static fn($m) => (bool) $m['is_staff']));
+            $past = array_values(array_filter($past, static fn($m) => (bool) DB::value('SELECT 1 FROM employments WHERE person_id = ? LIMIT 1', [$m['person_id']])));
+        }
         $inTeam = array_column($members, 'person_id');
         $candidates = Auth::can('teams.manage') ? array_values(array_filter(PersonRepo::search($org, '', 'all', 500), static fn($pp) => ($pp['is_staff'] || ($pp['is_supported'] && !$team['staff_only'])) && !in_array($pp['id'], $inTeam, true))) : [];
         return $this->view('teams/show', [
-            'title' => $team['name'], 'team' => $team, 'path' => TeamRepo::path($tid), 'members' => $members, 'past' => AssignmentRepo::past($tid),
+            'title' => $team['name'], 'team' => $team, 'path' => TeamRepo::path($tid), 'members' => $members, 'past' => $past,
             'candidates' => $candidates, 'teams' => array_values(array_filter(TeamRepo::all($org), static fn($t) => (int) $t['id'] !== $tid)), 'canManage' => Auth::can('teams.manage'),
             'children' => DB::all('SELECT uuid, name FROM teams WHERE parent_team_id = ? AND active = 1 ORDER BY name', [$tid]), 'today' => $today, 'error' => null,
         ]);
