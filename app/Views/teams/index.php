@@ -1,8 +1,8 @@
 <?php use App\Core\Csrf; use App\Core\View; $e = [View::class, 'e'];
-$render = function (array $nodes) use (&$render, $e): void {
+$render = function (array $nodes) use (&$render, $e, $mine): void {
     echo '<ul>';
     foreach ($nodes as $n) {
-        echo '<li><a href="/teams/' . $e($n['uuid']) . '">' . $e($n['name']) . '</a> <span class="muted small">' . $e($n['kind']) . '</span>' . ($n['staff_only'] ? ' <span class="chip">Staff only</span>' : '');
+        echo '<li><a href="/teams/' . $e($n['uuid']) . '">' . $e($n['name']) . '</a>' . (in_array((int) $n['id'], $mine, true) ? ' <span class="chip chip--staff">Your team</span>' : '') . ' <span class="muted small">' . $e($n['kind']) . '</span>' . ($n['staff_only'] ? ' <span class="chip">Staff only</span>' : '');
         if (!empty($n['children'])) { $render($n['children']); }
         echo '</li>';
     }

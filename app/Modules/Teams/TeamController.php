@@ -17,7 +17,15 @@ final class TeamController extends Controller
 {
     public function index(Request $r, array $p = []): Response
     {
-        return $this->view('teams/index', ['title' => 'Teams', 'tree' => TeamRepo::tree($this->orgId()), 'teams' => TeamRepo::all($this->orgId()), 'canManage' => Auth::can('teams.manage'), 'error' => null, 'old' => []]);
+        return $this->view('teams/index', ['title' => 'Teams', 'tree' => TeamRepo::tree($this->orgId()), 'mine' => $this->myTeamIds(), 'teams' => TeamRepo::all($this->orgId()), 'canManage' => Auth::can('teams.manage'), 'error' => null, 'old' => []]);
+    }
+
+    /** @return int[] the teams the signed-in person is in today */
+    private function myTeamIds(): array
+    {
+        $pid = (int) (Auth::user()['person_id'] ?? 0);
+        $current = $pid ? array_filter(AssignmentRepo::forPerson($pid), static fn($t) => $t['valid_to'] === null) : [];
+        return array_map(static fn($t) => (int) $t['team_id'], array_values($current));
     }
 
     public function create(Request $r, array $p = []): Response
@@ -26,7 +34,7 @@ final class TeamController extends Controller
         try {
             $t = TeamRepo::create($this->orgId(), $d, $this->actor());
         } catch (DomainException $e) {
-            return $this->view('teams/index', ['title' => 'Teams', 'tree' => TeamRepo::tree($this->orgId()), 'teams' => TeamRepo::all($this->orgId()), 'canManage' => true, 'error' => $e->getMessage(), 'old' => $d], 422);
+            return $this->view('teams/index', ['title' => 'Teams', 'tree' => TeamRepo::tree($this->orgId()), 'mine' => $this->myTeamIds(), 'teams' => TeamRepo::all($this->orgId()), 'canManage' => true, 'error' => $e->getMessage(), 'old' => $d], 422);
         }
         $this->ok('Team created.');
         return $this->redirect('/teams/' . $t['uuid']);
