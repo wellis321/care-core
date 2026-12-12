@@ -60,7 +60,8 @@ if (DB::value('SELECT 1 FROM api_keys WHERE organisation_id = ? AND name = ? AND
 $actor = Actor::system('server');
 try {
     $h = DB::transaction(function () use ($orgId, $keyName, $name, $url, $actor, $scopes, $webhook, $callback) {
-        $key = ApiKeys::create($orgId, $keyName, $scopes, null, null, 120, null, $actor);
+        // 600 a minute: a product re-reads the company when something changes, and a busy morning of changes must not leave it refused.
+        $key = ApiKeys::create($orgId, $keyName, $scopes, null, null, 600, null, $actor);
         $secret = null;
         if ($webhook) {
             $secret = bin2hex(random_bytes(20));

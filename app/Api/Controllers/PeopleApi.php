@@ -103,8 +103,8 @@ final class PeopleApi extends BaseApi
             $params[] = gmdate('Y-m-d H:i:s', $t);
         }
         $care = $c->can('care.read');
-        $notes = $c->can('people.write');
-        return Page::run($c, $select . $where, $params, 'p.id', static fn($r) => self::shape($r, $care, $notes));
+        $notes = $c->can('people.write'); $staff = $c->can('staff.read');
+        return Page::run($c, $select . $where, $params, 'p.id', static fn($r) => self::shape($r, $care, $notes, $staff));
     }
 
     public function show(Ctx $c): array
@@ -115,7 +115,7 @@ final class PeopleApi extends BaseApi
         if (!$row || (!$c->can('care.read') && !DB::value('SELECT 1 FROM employments WHERE person_id = ?', [$row['id']]))) {
             throw ApiException::notFound('That person');
         }
-        return ['data' => self::shape($row, $c->can('care.read'), $c->can('people.write'))];
+        return ['data' => self::shape($row, $c->can('care.read'), $c->can('people.write'), $c->can('staff.read'))];
     }
 
     public function create(Ctx $c): Created
@@ -141,14 +141,14 @@ final class PeopleApi extends BaseApi
     public static function one(Ctx $c, string $uuid): array
     {
         [$select, $params] = self::select($c);
-        return self::shape(DB::one($select . ' WHERE p.organisation_id = ? AND p.uuid = ?', [...$params, $c->org(), $uuid]) ?? [], $c->can('care.read'), $c->can('people.write'));
+        return self::shape(DB::one($select . ' WHERE p.organisation_id = ? AND p.uuid = ?', [...$params, $c->org(), $uuid]) ?? [], $c->can('care.read'), $c->can('people.write'), $c->can('staff.read'));
     }
 
     /** @return array{0:string,1:list<mixed>} */
     private static function select(Ctx $c): array
     {
         $today = Clock::today();
-        return ["SELECT p.*, ce.id AS cur_emp_id, ce.uuid AS cur_emp_uuid, ce.job_title AS cur_job, ce.start_date AS cur_start, ce.end_date AS cur_end,
+        return ["SELECT p.*, ce.id AS cur_emp_id, ce.uuid AS cur_emp_uuid, ce.job_title AS cur_job, ce.start_date AS cur_start, ce.end_date AS cur_end, ce.contract_type AS cur_contract, ce.hours_per_week AS cur_hours,
                     (ce.id IS NOT NULL) AS is_staff,
                     EXISTS(SELECT 1 FROM support_episodes s WHERE s.person_id = p.id AND s.start_date <= ? AND (s.end_date IS NULL OR s.end_date >= ?)) AS is_supported
                  FROM persons p
@@ -156,9 +156,14 @@ final class PeopleApi extends BaseApi
     }
 
     /** @param array<string,mixed> $r @return array<string,mixed> */
-    private static function shape(array $r, bool $care, bool $notes): array
+    private static function shape(array $r, bool $care, bool $notes, bool $staff = false): array
     {
         $out = Present::person($r);
+        // Contract type and weekly hours go with the current job only for a key that may read staff records. It saves a product asking once per person.
+        if ($staff && $out['current_employment'] !== null) {
+            $out['current_employment']['contract_type'] = $r['cur_contract'] ?? null;
+            $out['current_employment']['hours_per_week'] = Present::num($r['cur_hours'] ?? null);
+        }
         if (!$care) {
             $out['is_supported'] = null;
             // sex, NHS number, GP, employment and home address are care data
